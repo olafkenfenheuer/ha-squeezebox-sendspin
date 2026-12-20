@@ -11,7 +11,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DISPLAY_PORT, DOMAIN, SCREEN_OFF_MINUTES, SIGNAL_STATUS
-from .helpers import find_media_player, list_groups, slug
+from .helpers import list_groups, slug
 from .radio_data import RadioData
 
 _LOGGER = logging.getLogger(__name__)
@@ -90,11 +90,6 @@ class SendspinPresetSelect(_SendspinSelectBase):
                 return
             self._radio.presets[self._n] = uri
             self._radio.preset_names[self._n] = option
-            mp = find_media_player(self.hass, self._radio.name)
-            if mp:
-                await self.hass.services.async_call(
-                    "music_assistant", "play_media", {"entity_id": mp, "media_id": uri}, blocking=False
-                )
         await self._radio.async_save()
         self.async_write_ha_state()
 
