@@ -4,11 +4,13 @@ from __future__ import annotations
 import logging
 import secrets
 from typing import Any
+from urllib.parse import urlparse
 
 import voluptuous as vol
 
 from homeassistant import config_entries
-from homeassistant.core import callback
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.network import NoURLAvailableError, get_url
 
 try:  # HA ab ca. 2024.6: eigenes Modul fuer Discovery-Datentypen
     from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
@@ -32,6 +34,15 @@ from .const import (
 from .installer import InstallError, RadioInstaller
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def _default_host(hass: HomeAssistant) -> str:
+    """Rechner, auf dem diese Home-Assistant-Instanz selbst laeuft: Music Assistant laeuft meist dort."""
+    try:
+        url = get_url(hass, allow_external=False, allow_internal=True, allow_ip=True, prefer_external=False)
+    except NoURLAvailableError:
+        return ""
+    return urlparse(url).hostname or ""
 
 
 def _language_selector(default: str = "de") -> vol.Schema:
@@ -82,15 +93,16 @@ class SqueezeboxSendspinConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 self._data = {**user_input, CONF_MAC: mac, CONF_WEBHOOK_ID: secrets.token_hex(16)}
                 return await self.async_step_confirm()
 
+        host_default = _default_host(self.hass)
         schema = vol.Schema(
             {
                 vol.Required("host", default=self._discovered_ip or ""): str,
                 vol.Required("name", default="Radio"): str,
                 vol.Optional("title", default="Sendspin"): str,
                 vol.Required(CONF_LANGUAGE, default="de"): _language_selector(),
-                vol.Required(CONF_MA_HOST): str,
+                vol.Required(CONF_MA_HOST, default=host_default): str,
                 vol.Optional(CONF_MA_PORT, default=DEFAULT_MA_PORT): int,
-                vol.Optional(CONF_HA_HOST, default=""): str,
+                vol.Optional(CONF_HA_HOST, default=host_default): str,
                 vol.Required(CONF_SSH_PASSWORD): selector.TextSelector(
                     selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
                 ),
