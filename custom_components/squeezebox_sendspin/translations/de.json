@@ -13,6 +13,9 @@
           "ma_port": "Music-Assistant-Port",
           "ha_host": "Home-Assistant-Rechner (falls abweichend von Music Assistant)",
           "ssh_password": "SSH-Passwort des Radios"
+        },
+        "data_description": {
+          "ssh_password": "Werkseitig 1234, falls auf dem Radio noch nicht geaendert."
         }
       },
       "confirm": {
@@ -50,6 +53,9 @@
         "description": "Lädt das neueste Release und installiert es erneut; das Radio startet neu.",
         "data": {
           "ssh_password": "SSH-Passwort des Radios"
+        },
+        "data_description": {
+          "ssh_password": "Werkseitig 1234, falls auf dem Radio noch nicht geaendert."
         }
       },
       "language": {
@@ -57,6 +63,9 @@
         "data": {
           "language": "Display-Sprache",
           "ssh_password": "SSH-Passwort des Radios"
+        },
+        "data_description": {
+          "ssh_password": "Werkseitig 1234, falls auf dem Radio noch nicht geaendert."
         }
       },
       "uninstall": {
@@ -64,6 +73,9 @@
         "description": "Entfernt den Player vom Radio und stellt die Originaloberfläche wieder her. Entferne danach das Gerät dieser Integration.",
         "data": {
           "ssh_password": "SSH-Passwort des Radios"
+        },
+        "data_description": {
+          "ssh_password": "Werkseitig 1234, falls auf dem Radio noch nicht geaendert."
         }
       }
     },

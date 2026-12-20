@@ -13,6 +13,9 @@
           "ma_port": "Music Assistant port",
           "ha_host": "Home Assistant host (if different from Music Assistant)",
           "ssh_password": "Radio's SSH password"
+        },
+        "data_description": {
+          "ssh_password": "Factory default is 1234, unless changed on the radio."
         }
       },
       "confirm": {
@@ -50,6 +53,9 @@
         "description": "Downloads the latest release and reinstalls it; the radio restarts.",
         "data": {
           "ssh_password": "Radio's SSH password"
+        },
+        "data_description": {
+          "ssh_password": "Factory default is 1234, unless changed on the radio."
         }
       },
       "language": {
@@ -57,6 +63,9 @@
         "data": {
           "language": "Display language",
           "ssh_password": "Radio's SSH password"
+        },
+        "data_description": {
+          "ssh_password": "Factory default is 1234, unless changed on the radio."
         }
       },
       "uninstall": {
@@ -64,6 +73,9 @@
         "description": "Removes the player from the radio and restores the original interface. Remove this integration's device afterwards.",
         "data": {
           "ssh_password": "Radio's SSH password"
+        },
+        "data_description": {
+          "ssh_password": "Factory default is 1234, unless changed on the radio."
         }
       }
     },
