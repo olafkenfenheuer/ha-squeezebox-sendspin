@@ -64,6 +64,13 @@ class RadioData:
 
     @property
     def device_info(self) -> DeviceInfo:
+        """Eigenes Geraet, bis der Music-Assistant-Player auftaucht; dann haengt
+        _attach_to_media_player_device (in __init__.py) die Entitaeten dort um.
+
+        (Das Geraet direkt beim Anlegen auf das von Music Assistant zu zeigen, wurde versucht und
+        wieder verworfen: beim Hochfahren kann es zu einer Registry-Race kommen, bei der zwei
+        Geraete-Eintraege mit denselben identifiers entstehen.)
+        """
         return DeviceInfo(
             identifiers={(DOMAIN, self.entry.entry_id)},
             connections={(CONNECTION_NETWORK_MAC, self.mac)},
