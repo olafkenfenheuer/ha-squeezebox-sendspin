@@ -21,6 +21,7 @@ SCREEN_OFF_MINUTES = [0, 1, 5, 15, 60]
 
 RELEASE_URL = "https://github.com/olafkenfenheuer/squeezebox-sendspin/releases/latest/download"
 RELEASE_ARCHIVE = "squeezebox-sendspin.tar.gz"
+RELEASE_API = "https://api.github.com/repos/olafkenfenheuer/squeezebox-sendspin/releases/latest"
 
 # Radio-seitig: Port, auf dem die Firmware Display-Befehle entgegennimmt (siehe app/ha.h, serve_display()).
 DISPLAY_PORT = 8929

@@ -111,6 +111,11 @@
       "screen_off": {
         "name": "Display aus"
       }
+    },
+    "update": {
+      "firmware": {
+        "name": "Firmware"
+      }
     }
   },
   "services": {
