@@ -1,0 +1,29 @@
+"""Gemeinsame Konstanten der Integration."""
+from __future__ import annotations
+
+DOMAIN = "squeezebox_sendspin"
+
+CONF_MAC = "mac"
+CONF_LANGUAGE = "language"
+CONF_MA_HOST = "ma_host"
+CONF_MA_PORT = "ma_port"
+CONF_MA_TOKEN = "ma_token"
+CONF_HA_HOST = "ha_host"
+CONF_WEBHOOK_ID = "webhook_id"
+CONF_SSH_PASSWORD = "ssh_password"  # nur im Config-Flow, nie gespeichert
+
+DEFAULT_MA_PORT = 8095
+
+LANGUAGES = {"de": "Deutsch", "en": "English", "fr": "Français", "es": "Español", "nl": "Nederlands"}
+
+# "Display aus" nach so vielen Minuten ohne Wiedergabe; muss zu app/i18n.h passen (OFF_MINUTES).
+SCREEN_OFF_MINUTES = [0, 1, 5, 15, 60]
+
+RELEASE_URL = "https://github.com/olafkenfenheuer/squeezebox-sendspin/releases/latest/download"
+RELEASE_ARCHIVE = "squeezebox-sendspin.tar.gz"
+
+# Radio-seitig: Port, auf dem die Firmware Display-Befehle entgegennimmt (siehe app/ha.h, serve_display()).
+DISPLAY_PORT = 8929
+
+SIGNAL_STATUS = f"{DOMAIN}_status_{{entry_id}}"
+EVENT_BELL = f"{DOMAIN}_bell"

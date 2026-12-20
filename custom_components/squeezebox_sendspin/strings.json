@@ -1,0 +1,91 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Squeezebox Radio",
+        "description": "Switch on SSH on the radio first (Settings → Advanced → Remote Access). The password is used once and is not stored.",
+        "data": {
+          "host": "Radio IP address",
+          "name": "Name (as it should appear in Music Assistant)",
+          "title": "Display heading",
+          "language": "Display language",
+          "ma_host": "Music Assistant host",
+          "ma_port": "Music Assistant port",
+          "ma_token": "Music Assistant API token (optional, for the preset list)",
+          "ha_host": "Home Assistant host (if different from Music Assistant)",
+          "ssh_password": "Radio's SSH password"
+        }
+      },
+      "confirm": {
+        "title": "Install Sendspin player",
+        "description": "Radio found (MAC {mac}, {host}). Installing restarts it; it then plays a chime once as it starts up.",
+        "data": {}
+      }
+    },
+    "error": {
+      "cannot_connect": "No connection, wrong password, or this is not a Squeezebox Radio.",
+      "install_failed": "Installation failed: {error}"
+    },
+    "abort": {
+      "already_configured": "This radio is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "menu_options": {
+          "mass": "Change Music Assistant settings",
+          "update": "Update firmware",
+          "language": "Change display language",
+          "uninstall": "Remove and restore the original interface"
+        }
+      },
+      "mass": {
+        "data": {
+          "ma_host": "Music Assistant host",
+          "ma_port": "Music Assistant port",
+          "ma_token": "Music Assistant API token (optional)"
+        }
+      },
+      "update": {
+        "title": "Update firmware",
+        "description": "Downloads the latest release and reinstalls it; the radio restarts.",
+        "data": { "ssh_password": "Radio's SSH password" }
+      },
+      "language": {
+        "title": "Change display language",
+        "data": { "language": "Display language", "ssh_password": "Radio's SSH password" }
+      },
+      "uninstall": {
+        "title": "Remove",
+        "description": "Removes the player from the radio and restores the original interface. Remove this integration's device afterwards.",
+        "data": { "ssh_password": "Radio's SSH password" }
+      }
+    },
+    "error": {
+      "install_failed": "Failed: {error}"
+    }
+  },
+  "entity": {
+    "light": {
+      "display": { "name": "Display" }
+    },
+    "select": {
+      "preset": { "name": "Preset {number}" },
+      "group": { "name": "Group (plus button)" },
+      "screen_off": { "name": "Screen off" }
+    }
+  },
+  "services": {
+    "set_preset": {
+      "name": "Set preset",
+      "description": "Assigns a media link to a preset button, for anything not listed as a station or favorite.",
+      "fields": {
+        "device_id": { "name": "Radio", "description": "The radio's device." },
+        "preset": { "name": "Preset", "description": "1 to 6." },
+        "media_id": { "name": "Media link", "description": "A Music Assistant media URI." },
+        "name": { "name": "Display name", "description": "Shown in the preset list; defaults to the media link." }
+      }
+    }
+  }
+}
