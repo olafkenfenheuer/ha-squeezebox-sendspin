@@ -1,0 +1,65 @@
+# Squeezebox Sendspin Radio fuer Home Assistant
+
+Home-Assistant-Integration zu [squeezebox-sendspin](https://github.com/olafkenfenheuer/squeezebox-sendspin): einem
+eigenen Sendspin-Player fuer die Logitech **Squeezebox Radio** / **UE Smart Radio**. Diese Integration installiert den
+Player direkt aufs Radio und legt danach Presets, Gruppen-Taste und Display-Steuerung in Home Assistant an - ohne
+Helfer-Entitaeten oder eigene Automationen von Hand anzulegen.
+
+[English version](README.md)
+
+## Voraussetzungen
+
+* [Music Assistant](https://www.home-assistant.io/integrations/music_assistant/) in Home Assistant eingerichtet.
+* Eine Logitech **Squeezebox Radio** oder **UE Smart Radio** (Modell X-R0001) mit **Squeezebox-Firmware 7.7.3**, SSH
+  am Radio eingeschaltet (Einstellungen → Erweitert → Fernzugriff).
+* [HACS](https://hacs.xyz/).
+
+## Installation
+
+1. In HACS: Benutzerdefiniertes Repository `https://github.com/olafkenfenheuer/ha-squeezebox-sendspin` als Typ
+   *Integration* hinzufuegen, dann **Squeezebox Sendspin Radio** installieren. Home Assistant danach neu starten.
+2. Einstellungen → Geraete & Dienste → Integration hinzufuegen → **Squeezebox Sendspin Radio**.
+   Ein Radio im Netz wird automatisch erkannt (an seiner Hardware-Adresse); sonst die IP von Hand eintragen.
+3. IP von Music Assistant, Name und Sprache angeben, dazu das **SSH-Passwort des Radios** (ab Werk `1234`). Es wird
+   nur fuer diesen einen Vorgang gebraucht und nicht gespeichert.
+4. Die Integration installiert den Player; das Radio startet neu und erscheint nach etwa einer Minute als Player in
+   Music Assistant.
+
+Mehrere Radios: den Vorgang fuer jedes wiederholen.
+
+## Was angelegt wird
+
+Am Geraet des Radios (Einstellungen → Geraete & Dienste → das Radio):
+
+| Entitaet | Wirkung |
+|---|---|
+| `light.<radio>_display` | Display an/aus, Helligkeit (ohne Angabe gilt die Einstellung im Radio-Menue) |
+| `select.<radio>_screen_off` | automatisch ausschalten nach Nie/1/5/15/60 Minuten ohne Wiedergabe |
+| `select.<radio>_preset_1` … `_6` | was die Preset-Tasten am Radio abspielen |
+| `select.<radio>_group` | welche Wiedergabegruppe die Plus-Taste am Radio ein- und ausschaltet |
+
+Die Entity-IDs bleiben englisch (`display`, `screen_off`, `group`), unabhaengig von der Sprache der
+Home-Assistant-Oberflaeche; nur der Anzeigename ist jeweils uebersetzt.
+
+Presets und Gruppe werden sofort gespielt bzw. geschaltet, sobald man sie in Home Assistant auswaehlt - genau wie
+beim Druecken der jeweiligen Taste am Radio.
+
+**Sender- und Playlisten-Liste:** Dafuer beim Einrichten ein Music-Assistant-API-Token angeben. Ohne Token bleiben
+die Presets leer; sie lassen sich dann nur per Dienst `squeezebox_sendspin.set_preset` setzen (geht mit und ohne
+Token, auf jeden beliebigen Medien-Link aus Music Assistant).
+
+## Einstellungen aendern
+
+Über die drei Punkte am Geraet → Einstellungen der Integration: Music-Assistant-Rechner und -Token aendern, die
+Firmware auf die neueste Version bringen, die Display-Sprache wechseln, oder das Radio entfernen (stellt die
+Originaloberflaeche wieder her). Jede dieser Aktionen fragt bei Bedarf noch einmal das SSH-Passwort ab.
+
+## Sicherheit
+
+Das Radio spricht nur ein veraltetes SSH (dropbear von 2014). Diese Integration erlaubt die dafuer noetigen alten
+Verfahren **nur fuer die Verbindung zu diesem einen Geraet**, nirgendwo sonst in Home Assistant. Das SSH-Passwort
+wird nie gespeichert, nur fuer den jeweiligen Vorgang im Arbeitsspeicher gehalten.
+
+## Lizenz
+
+Apache 2.0, siehe [LICENSE](LICENSE).
