@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <g fill="none" fill-rule="evenodd">
+    <!-- Tragegriff -->
+    <path d="M 92 78 A 36 36 0 0 1 164 78" stroke="#00BEB4" stroke-width="14" stroke-linecap="round"/>
+    <!-- Radiokoerper -->
+    <rect x="44" y="76" width="168" height="112" rx="20" fill="#00BEB4"/>
+    <!-- Standfuesse -->
+    <rect x="56" y="186" width="16" height="14" rx="6" fill="#00BEB4"/>
+    <rect x="184" y="186" width="16" height="14" rx="6" fill="#00BEB4"/>
+    <!-- Lautsprecher -->
+    <circle cx="128" cy="134" r="34" fill="#0B2E2C"/>
+    <circle cx="128" cy="134" r="22" fill="#00BEB4"/>
+    <circle cx="128" cy="134" r="8" fill="#0B2E2C"/>
+    <!-- Anzeige -->
+    <rect x="64" y="100" width="34" height="12" rx="6" fill="#0B2E2C"/>
+    <!-- Streaming-Wellen -->
+    <path d="M 186 92 A 20 20 0 0 1 206 112" stroke="#0B2E2C" stroke-width="9" stroke-linecap="round"/>
+    <path d="M 186 72 A 40 40 0 0 1 226 112" stroke="#0B2E2C" stroke-width="9" stroke-linecap="round"/>
+  </g>
+</svg>
