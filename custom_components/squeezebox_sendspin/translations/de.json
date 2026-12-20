@@ -39,7 +39,8 @@
           "mass": "Music-Assistant-Einstellungen ändern",
           "update": "Firmware aktualisieren",
           "language": "Display-Sprache ändern",
-          "uninstall": "Entfernen und Originaloberfläche wiederherstellen"
+          "uninstall": "Entfernen und Originaloberfläche wiederherstellen",
+          "rename": "Umbenennen"
         }
       },
       "mass": {
@@ -72,6 +73,17 @@
         "title": "Entfernen",
         "description": "Entfernt den Player vom Radio und stellt die Originaloberfläche wieder her. Entferne danach das Gerät dieser Integration.",
         "data": {
+          "ssh_password": "SSH-Passwort des Radios"
+        },
+        "data_description": {
+          "ssh_password": "Leer lassen fuer das Werkspasswort 1234."
+        }
+      },
+      "rename": {
+        "title": "Umbenennen",
+        "description": "Aendert den Namen, den Music Assistant fuer dieses Radio zeigt. Hilfreich, falls es je mit einem anderen Spieler unter demselben Namen verschmolzen ist.",
+        "data": {
+          "name": "Name (so soll es in Music Assistant heissen)",
           "ssh_password": "SSH-Passwort des Radios"
         },
         "data_description": {

@@ -39,7 +39,8 @@
           "mass": "Change Music Assistant settings",
           "update": "Update firmware",
           "language": "Change display language",
-          "uninstall": "Remove and restore the original interface"
+          "uninstall": "Remove and restore the original interface",
+          "rename": "Rename"
         }
       },
       "mass": {
@@ -72,6 +73,17 @@
         "title": "Remove",
         "description": "Removes the player from the radio and restores the original interface. Remove this integration's device afterwards.",
         "data": {
+          "ssh_password": "Radio's SSH password"
+        },
+        "data_description": {
+          "ssh_password": "Leave empty to use the factory password 1234."
+        }
+      },
+      "rename": {
+        "title": "Rename",
+        "description": "Changes the name Music Assistant shows for this radio. Useful if it ever merged with another player under the same name.",
+        "data": {
+          "name": "Name (as it should appear in Music Assistant)",
           "ssh_password": "Radio's SSH password"
         },
         "data_description": {
