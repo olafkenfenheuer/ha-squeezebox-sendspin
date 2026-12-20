@@ -154,6 +154,12 @@ class RadioInstaller:
             await self._put(conn, f"{language}\n".encode(), "/etc/sendspin-sprache", "644")
             await conn.run("killall sendspin-radio", timeout=10, check=False)
 
+    async def set_name(self, host: str, password: str, name: str) -> None:
+        """Namen auf dem Radio umstellen (/etc/sendspin-name, wie Music Assistant es anzeigt)."""
+        async with await self._connect(host, password) as conn:
+            await self._put(conn, f"{name}\n".encode(), "/etc/sendspin-name", "644")
+            await conn.run("killall sendspin-radio", timeout=10, check=False)
+
     async def uninstall(self, host: str, password: str) -> None:
         """Player entfernen, Originaloberflaeche wiederherstellen (wie install.sh -u)."""
         async with await self._connect(host, password) as conn:

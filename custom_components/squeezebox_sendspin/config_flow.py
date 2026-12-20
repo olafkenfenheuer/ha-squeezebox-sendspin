@@ -171,7 +171,7 @@ class SqueezeboxSendspinOptionsFlow(config_entries.OptionsFlow):
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
         return self.async_show_menu(
-            step_id="init", menu_options=["mass", "update", "language", "uninstall"]
+            step_id="init", menu_options=["mass", "update", "language", "rename", "uninstall"]
         )
 
     async def async_step_mass(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
@@ -248,6 +248,33 @@ class SqueezeboxSendspinOptionsFlow(config_entries.OptionsFlow):
             vol.Required(CONF_LANGUAGE, default=self._entry.data[CONF_LANGUAGE]): _language_selector(),
         }
         form = await self._ask_password("language", None, extra_schema=schema)
+        return form
+
+    async def async_step_rename(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
+        """Anzeigename aendern (/etc/sendspin-name), z.B. wenn Music Assistant ihn verschmolzen hat."""
+        if user_input is not None and CONF_SSH_PASSWORD in user_input:
+            name = user_input["name"].strip()
+            session = aiohttp_client.async_get_clientsession(self.hass)
+            try:
+                await RadioInstaller(session).set_name(
+                    self._entry.data["host"], _resolve_password(user_input[CONF_SSH_PASSWORD]), name
+                )
+            except InstallError as err:
+                return self.async_show_form(
+                    step_id="rename",
+                    data_schema=vol.Schema(
+                        {vol.Required("name", default=name): str, _password_selector(): _PASSWORD_TEXT_SELECTOR}
+                    ),
+                    errors={"base": "install_failed"},
+                    description_placeholders={"error": str(err)},
+                )
+            data = {**self._entry.data, "name": name}
+            self.hass.config_entries.async_update_entry(self._entry, data=data, title=name)
+            return self.async_create_entry(title="", data={})
+        schema = {
+            vol.Required("name", default=self._entry.data["name"]): str,
+        }
+        form = await self._ask_password("rename", None, extra_schema=schema)
         return form
 
     async def async_step_uninstall(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
