@@ -14,6 +14,7 @@ import aiohttp
 import asyncssh
 
 from .const import RELEASE_ARCHIVE, RELEASE_URL
+from .release_info import fetch_latest_release
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -122,6 +123,7 @@ class RadioInstaller:
     ) -> str:
         """Den Player installieren. Gibt die MAC-Adresse des Radios zurueck."""
         files = await self._fetch_release()
+        version, _ = await fetch_latest_release(self._session)
         try:
             binary = files["build/sendspin-radio"]
         except KeyError as err:
@@ -140,6 +142,8 @@ class RadioInstaller:
             await self._put(conn, f"{title}\n".encode(), "/etc/sendspin-titel", "644")
             await self._put(conn, f"{language}\n".encode(), "/etc/sendspin-sprache", "644")
             await self._put(conn, f"{ha_host} {ha_port} {webhook_id}\n".encode(), "/etc/sendspin-ha", "600")
+            if version:
+                await self._put(conn, f"{version}\n".encode(), "/etc/sendspin-version", "644")
             # Zuletzt der Autostart, damit ein Abbruch vorher nichts veraendert (wie install.sh)
             await self._put(conn, files["radio/rcS.local"], "/etc/init.d/rcS.local", "755")
 

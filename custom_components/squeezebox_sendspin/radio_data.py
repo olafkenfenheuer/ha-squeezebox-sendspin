@@ -26,6 +26,7 @@ class RadioData:
     display_on: bool = True
     display_level: int = 0
     display_timeout: int = 0
+    firmware_version: str = ""  # Release-Tag, z.B. "v0.6.3"; leer bei alter Firmware ohne das Feld
 
     # dauerhaft gespeichert (ueberlebt einen Neustart von Home Assistant)
     presets: dict = field(default_factory=dict)  # "1".."6" -> Medien-URI
@@ -64,12 +65,13 @@ class RadioData:
 
     @property
     def device_info(self) -> DeviceInfo:
-        """Eigenes Geraet, bis der Music-Assistant-Player auftaucht; dann haengt
-        _attach_to_media_player_device (in __init__.py) die Entitaeten dort um.
+        """Eigenes Geraet. Sobald der Music-Assistant-Player auftaucht, bekommt dessen Geraet
+        ueber _link_to_media_player_device (in __init__.py) dieselbe MAC-Verbindung wie dieses
+        hier - beide bleiben getrennt, die "Verknuepfte Geraete"-Karte zeigt dann zueinander.
 
-        (Das Geraet direkt beim Anlegen auf das von Music Assistant zu zeigen, wurde versucht und
-        wieder verworfen: beim Hochfahren kann es zu einer Registry-Race kommen, bei der zwei
-        Geraete-Eintraege mit denselben identifiers entstehen.)
+        (Ein gemeinsames Geraet mit zwei Eigentuemern wurde versucht und wieder verworfen: HA
+        markiert das als veraltet, und beim Hochfahren kann es ausserdem zu einer Registry-Race
+        kommen, bei der zwei Geraete-Eintraege mit denselben identifiers entstehen.)
         """
         return DeviceInfo(
             identifiers={(DOMAIN, self.entry.entry_id)},

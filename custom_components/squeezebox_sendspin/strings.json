@@ -111,6 +111,11 @@
       "screen_off": {
         "name": "Screen off"
       }
+    },
+    "update": {
+      "firmware": {
+        "name": "Firmware"
+      }
     }
   },
   "services": {
