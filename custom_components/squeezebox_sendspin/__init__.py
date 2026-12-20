@@ -16,12 +16,12 @@ from homeassistant.components import webhook
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall
-from homeassistant.helpers import config_validation as cv, device_registry as dr
+from homeassistant.helpers import config_validation as cv, device_registry as dr, entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_time_interval
 
 from .const import DOMAIN, SIGNAL_STATUS, EVENT_BELL
-from .helpers import find_media_player
+from .helpers import find_media_player, own_entity_ids
 from .library import LibraryError, fetch_library
 from .radio_data import RadioData
 
@@ -91,6 +91,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         mp = find_media_player(hass, radio.name)
         if not mp:
             return  # Radio noch nicht als Player da; naechster Versuch per Zeitplan oder unten per Wiederholung
+        _attach_to_media_player_device(hass, mp, radio.name)
         try:
             radio.library = await fetch_library(hass, mp)
         except LibraryError as err:
@@ -126,6 +127,22 @@ async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> Non
         await hass.config_entries.async_remove(entry.entry_id)
     else:
         await hass.config_entries.async_reload(entry.entry_id)
+
+
+def _attach_to_media_player_device(hass: HomeAssistant, mp_entity_id: str, radio_name: str) -> None:
+    """Licht/Auswahl auf das Geraet des Music-Assistant-Players umhaengen, statt ein eigenes zu behalten.
+
+    Sonst stehen Wiedergabe-Steuerung und Lieblingstitel-Knopf auf einer anderen Geraeteseite als
+    Display/Presets/Gruppe. Harmlos, mehrfach aufzurufen: nur eine Registry-Aenderung, kein Netzwerkzugriff.
+    """
+    ent_reg = er.async_get(hass)
+    mp_entry = ent_reg.async_get(mp_entity_id)
+    if not mp_entry or not mp_entry.device_id:
+        return
+    for entity_id in own_entity_ids(radio_name):
+        entry = ent_reg.async_get(entity_id)
+        if entry and entry.device_id != mp_entry.device_id:
+            ent_reg.async_update_entity(entity_id, device_id=mp_entry.device_id)
 
 
 async def _toggle_group(hass: HomeAssistant, radio: RadioData) -> None:
