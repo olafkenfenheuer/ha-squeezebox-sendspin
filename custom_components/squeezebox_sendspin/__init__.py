@@ -144,7 +144,7 @@ def _make_set_preset(hass: HomeAssistant):
         device = dev_reg.async_get(call.data["device_id"])
         if not device:
             raise ValueError("Unbekanntes Geraet")
-        entry_id = next((eid for eid in device.config_entries if eid in hass.data.get(DOMAIN, {})), None)
+        entry_id = device.config_entry_id if device.config_entry_id in hass.data.get(DOMAIN, {}) else None
         if not entry_id:
             raise ValueError("Das ist kein Squeezebox-Sendspin-Geraet")
         radio: RadioData = hass.data[DOMAIN][entry_id]
