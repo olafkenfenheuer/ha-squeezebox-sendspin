@@ -41,14 +41,14 @@ On the radio's device page (Settings → Devices & Services → the radio):
 Presets and the group play or switch immediately when chosen in Home Assistant - just like pressing the matching
 button on the radio.
 
-**Station and playlist list:** for this, provide a Music Assistant API token during setup. Without a token the
-presets stay empty; they can still be set with the service `squeezebox_sendspin.set_preset` (works with or without
-a token, for any media link from Music Assistant).
+**Station and playlist list:** filled in automatically, through Home Assistant's own media browser - no separate
+Music Assistant token needed. Right after setup it can take a minute before the list is ready; any preset can
+also be set directly with the service `squeezebox_sendspin.set_preset`, for a media link not in that list.
 
 ## Changing settings
 
-Via the three dots on the device page → the integration's settings: change the Music Assistant host and token,
-update the firmware to the latest release, change the display language, or remove the radio (restores the original
+Via the three dots on the device page → the integration's settings: change the Music Assistant host, update the
+firmware to the latest release, change the display language, or remove the radio (restores the original
 interface). Each of these asks for the SSH password again if needed.
 
 ## Security

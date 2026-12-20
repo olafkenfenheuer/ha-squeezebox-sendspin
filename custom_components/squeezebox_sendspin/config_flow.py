@@ -22,7 +22,6 @@ from .const import (
     CONF_LANGUAGE,
     CONF_MA_HOST,
     CONF_MA_PORT,
-    CONF_MA_TOKEN,
     CONF_MAC,
     CONF_SSH_PASSWORD,
     CONF_WEBHOOK_ID,
@@ -91,7 +90,6 @@ class SqueezeboxSendspinConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required(CONF_LANGUAGE, default="de"): _language_selector(),
                 vol.Required(CONF_MA_HOST): str,
                 vol.Optional(CONF_MA_PORT, default=DEFAULT_MA_PORT): int,
-                vol.Optional(CONF_MA_TOKEN, default=""): str,
                 vol.Optional(CONF_HA_HOST, default=""): str,
                 vol.Required(CONF_SSH_PASSWORD): selector.TextSelector(
                     selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
@@ -160,7 +158,6 @@ class SqueezeboxSendspinOptionsFlow(config_entries.OptionsFlow):
             {
                 vol.Required(CONF_MA_HOST, default=self._entry.data[CONF_MA_HOST]): str,
                 vol.Optional(CONF_MA_PORT, default=self._entry.data.get(CONF_MA_PORT, DEFAULT_MA_PORT)): int,
-                vol.Optional(CONF_MA_TOKEN, default=self._entry.data.get(CONF_MA_TOKEN, "")): str,
             }
         )
         return self.async_show_form(step_id="mass", data_schema=schema)

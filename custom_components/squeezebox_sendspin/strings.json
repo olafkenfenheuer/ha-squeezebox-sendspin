@@ -11,7 +11,6 @@
           "language": "Display language",
           "ma_host": "Music Assistant host",
           "ma_port": "Music Assistant port",
-          "ma_token": "Music Assistant API token (optional, for the preset list)",
           "ha_host": "Home Assistant host (if different from Music Assistant)",
           "ssh_password": "Radio's SSH password"
         }
@@ -43,23 +42,29 @@
       "mass": {
         "data": {
           "ma_host": "Music Assistant host",
-          "ma_port": "Music Assistant port",
-          "ma_token": "Music Assistant API token (optional)"
+          "ma_port": "Music Assistant port"
         }
       },
       "update": {
         "title": "Update firmware",
         "description": "Downloads the latest release and reinstalls it; the radio restarts.",
-        "data": { "ssh_password": "Radio's SSH password" }
+        "data": {
+          "ssh_password": "Radio's SSH password"
+        }
       },
       "language": {
         "title": "Change display language",
-        "data": { "language": "Display language", "ssh_password": "Radio's SSH password" }
+        "data": {
+          "language": "Display language",
+          "ssh_password": "Radio's SSH password"
+        }
       },
       "uninstall": {
         "title": "Remove",
         "description": "Removes the player from the radio and restores the original interface. Remove this integration's device afterwards.",
-        "data": { "ssh_password": "Radio's SSH password" }
+        "data": {
+          "ssh_password": "Radio's SSH password"
+        }
       }
     },
     "error": {
@@ -68,12 +73,20 @@
   },
   "entity": {
     "light": {
-      "display": { "name": "Display" }
+      "display": {
+        "name": "Display"
+      }
     },
     "select": {
-      "preset": { "name": "Preset {number}" },
-      "group": { "name": "Group (plus button)" },
-      "screen_off": { "name": "Screen off" }
+      "preset": {
+        "name": "Preset {number}"
+      },
+      "group": {
+        "name": "Group (plus button)"
+      },
+      "screen_off": {
+        "name": "Screen off"
+      }
     }
   },
   "services": {
@@ -81,10 +94,22 @@
       "name": "Set preset",
       "description": "Assigns a media link to a preset button, for anything not listed as a station or favorite.",
       "fields": {
-        "device_id": { "name": "Radio", "description": "The radio's device." },
-        "preset": { "name": "Preset", "description": "1 to 6." },
-        "media_id": { "name": "Media link", "description": "A Music Assistant media URI." },
-        "name": { "name": "Display name", "description": "Shown in the preset list; defaults to the media link." }
+        "device_id": {
+          "name": "Radio",
+          "description": "The radio's device."
+        },
+        "preset": {
+          "name": "Preset",
+          "description": "1 to 6."
+        },
+        "media_id": {
+          "name": "Media link",
+          "description": "A Music Assistant media URI."
+        },
+        "name": {
+          "name": "Display name",
+          "description": "Shown in the preset list; defaults to the media link."
+        }
       }
     }
   }

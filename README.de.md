@@ -44,14 +44,15 @@ Home-Assistant-Oberflaeche; nur der Anzeigename ist jeweils uebersetzt.
 Presets und Gruppe werden sofort gespielt bzw. geschaltet, sobald man sie in Home Assistant auswaehlt - genau wie
 beim Druecken der jeweiligen Taste am Radio.
 
-**Sender- und Playlisten-Liste:** Dafuer beim Einrichten ein Music-Assistant-API-Token angeben. Ohne Token bleiben
-die Presets leer; sie lassen sich dann nur per Dienst `squeezebox_sendspin.set_preset` setzen (geht mit und ohne
-Token, auf jeden beliebigen Medien-Link aus Music Assistant).
+**Sender- und Playlisten-Liste:** wird automatisch gefuellt, ueber Home Assistants eigenen Medienbrowser - dafuer
+ist kein eigener Music-Assistant-Token noetig. Direkt nach der Einrichtung kann es eine Minute dauern, bis die
+Liste bereitsteht; jedes Preset laesst sich auch direkt per Dienst `squeezebox_sendspin.set_preset` auf einen
+Medien-Link setzen, der nicht in der Liste steht.
 
 ## Einstellungen aendern
 
-Über die drei Punkte am Geraet → Einstellungen der Integration: Music-Assistant-Rechner und -Token aendern, die
-Firmware auf die neueste Version bringen, die Display-Sprache wechseln, oder das Radio entfernen (stellt die
+Über die drei Punkte am Geraet → Einstellungen der Integration: Music-Assistant-Rechner aendern, die Firmware auf
+die neueste Version bringen, die Display-Sprache wechseln, oder das Radio entfernen (stellt die
 Originaloberflaeche wieder her). Jede dieser Aktionen fragt bei Bedarf noch einmal das SSH-Passwort ab.
 
 ## Sicherheit
