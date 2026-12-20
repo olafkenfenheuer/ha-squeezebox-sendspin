@@ -15,7 +15,7 @@
           "ssh_password": "Radio's SSH password"
         },
         "data_description": {
-          "ssh_password": "Factory default is 1234, unless changed on the radio."
+          "ssh_password": "Leave empty to use the factory password 1234."
         }
       },
       "confirm": {
@@ -55,7 +55,7 @@
           "ssh_password": "Radio's SSH password"
         },
         "data_description": {
-          "ssh_password": "Factory default is 1234, unless changed on the radio."
+          "ssh_password": "Leave empty to use the factory password 1234."
         }
       },
       "language": {
@@ -65,7 +65,7 @@
           "ssh_password": "Radio's SSH password"
         },
         "data_description": {
-          "ssh_password": "Factory default is 1234, unless changed on the radio."
+          "ssh_password": "Leave empty to use the factory password 1234."
         }
       },
       "uninstall": {
@@ -75,7 +75,7 @@
           "ssh_password": "Radio's SSH password"
         },
         "data_description": {
-          "ssh_password": "Factory default is 1234, unless changed on the radio."
+          "ssh_password": "Leave empty to use the factory password 1234."
         }
       }
     },

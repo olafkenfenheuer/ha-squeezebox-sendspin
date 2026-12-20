@@ -15,7 +15,7 @@
           "ssh_password": "SSH-Passwort des Radios"
         },
         "data_description": {
-          "ssh_password": "Werkseitig 1234, falls auf dem Radio noch nicht geaendert."
+          "ssh_password": "Leer lassen fuer das Werkspasswort 1234."
         }
       },
       "confirm": {
@@ -55,7 +55,7 @@
           "ssh_password": "SSH-Passwort des Radios"
         },
         "data_description": {
-          "ssh_password": "Werkseitig 1234, falls auf dem Radio noch nicht geaendert."
+          "ssh_password": "Leer lassen fuer das Werkspasswort 1234."
         }
       },
       "language": {
@@ -65,7 +65,7 @@
           "ssh_password": "SSH-Passwort des Radios"
         },
         "data_description": {
-          "ssh_password": "Werkseitig 1234, falls auf dem Radio noch nicht geaendert."
+          "ssh_password": "Leer lassen fuer das Werkspasswort 1234."
         }
       },
       "uninstall": {
@@ -75,7 +75,7 @@
           "ssh_password": "SSH-Passwort des Radios"
         },
         "data_description": {
-          "ssh_password": "Werkseitig 1234, falls auf dem Radio noch nicht geaendert."
+          "ssh_password": "Leer lassen fuer das Werkspasswort 1234."
         }
       }
     },

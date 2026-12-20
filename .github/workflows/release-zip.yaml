@@ -1,0 +1,22 @@
+name: Attach integration zip to release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zip the integration folder's contents
+        run: |
+          cd custom_components/squeezebox_sendspin
+          zip -rq ../../squeezebox_sendspin.zip . -x '__pycache__/*' -x '*.pyc'
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ github.event.release.tag_name }}" squeezebox_sendspin.zip --clobber --repo "${{ github.repository }}"
