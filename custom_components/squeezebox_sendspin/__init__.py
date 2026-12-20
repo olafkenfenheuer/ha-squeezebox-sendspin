@@ -91,6 +91,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         mp = find_media_player(hass, radio.name)
         if not mp:
             return  # Radio noch nicht als Player da; naechster Versuch per Zeitplan oder unten per Wiederholung
+        _link_to_media_player_device(hass, mp, radio.mac)
         try:
             radio.library = await fetch_library(hass, mp)
         except LibraryError as err:
@@ -132,6 +133,24 @@ async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> Non
         await hass.config_entries.async_remove(entry.entry_id)
     else:
         await hass.config_entries.async_reload(entry.entry_id)
+
+
+def _link_to_media_player_device(hass: HomeAssistant, mp_entity_id: str, mac: str) -> None:
+    """Dem Music-Assistant-Geraet dieselbe MAC-Verbindung geben wie unserem eigenen.
+
+    Beide Geraete bleiben getrennt (je eine Integration bleibt Eigentuemer ihres Geraets,
+    wie von Home Assistant vorgesehen); nur ueber die gemeinsame Verbindung zeigt die
+    "Verknuepfte Geraete"-Karte von selbst zueinander. Kein Entitaeten-Umzug, keine
+    config_entry-Aenderung an einem fremden Geraet - nur eine zusaetzliche Verbindung.
+    """
+    ent_reg = er.async_get(hass)
+    mp_entry = ent_reg.async_get(mp_entity_id)
+    if not mp_entry or not mp_entry.device_id:
+        return
+    dev_reg = dr.async_get(hass)
+    device = dev_reg.async_get(mp_entry.device_id)
+    if device and (dr.CONNECTION_NETWORK_MAC, mac) not in device.connections:
+        dev_reg.async_update_device(mp_entry.device_id, merge_connections={(dr.CONNECTION_NETWORK_MAC, mac)})
 
 
 async def _toggle_group(hass: HomeAssistant, radio: RadioData) -> None:
