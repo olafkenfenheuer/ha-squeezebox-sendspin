@@ -5,6 +5,7 @@ Minuten oder bei Aenderung, den eigenen Zustand), und spielt Presets ueber Music
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import timedelta
 
@@ -19,9 +20,9 @@ from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_time_interval
 
-from .const import CONF_MA_PORT, CONF_MA_TOKEN, DEFAULT_MA_PORT, DOMAIN, SIGNAL_STATUS, EVENT_BELL
+from .const import DOMAIN, SIGNAL_STATUS, EVENT_BELL
 from .helpers import find_media_player
-from .mass_library import MassLibraryError, fetch_library
+from .library import LibraryError, fetch_library
 from .radio_data import RadioData
 
 LIBRARY_REFRESH = timedelta(hours=6)
@@ -86,19 +87,27 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if not hass.services.has_service(DOMAIN, SERVICE_SET_PRESET):
         hass.services.async_register(DOMAIN, SERVICE_SET_PRESET, _make_set_preset(hass), schema=SET_PRESET_SCHEMA)
 
-    if entry.data.get(CONF_MA_TOKEN):
-        async def _refresh_library(_now=None) -> None:
-            try:
-                radio.library = await fetch_library(
-                    radio.ma_host, entry.data.get(CONF_MA_PORT, DEFAULT_MA_PORT), entry.data[CONF_MA_TOKEN]
-                )
-            except MassLibraryError as err:
-                _LOGGER.warning("Sender-/Playlisten-Liste von Music Assistant nicht geladen: %s", err)
-                return
-            async_dispatcher_send(hass, SIGNAL_STATUS.format(entry_id=entry.entry_id))
+    async def _refresh_library(_now=None) -> None:
+        mp = find_media_player(hass, radio.name)
+        if not mp:
+            return  # Radio noch nicht als Player da; naechster Versuch per Zeitplan oder unten per Wiederholung
+        try:
+            radio.library = await fetch_library(hass, mp)
+        except LibraryError as err:
+            _LOGGER.warning("Sender-/Playlisten-Liste von Music Assistant nicht geladen: %s", err)
+            return
+        async_dispatcher_send(hass, SIGNAL_STATUS.format(entry_id=entry.entry_id))
 
-        entry.async_create_background_task(hass, _refresh_library(), "squeezebox_sendspin_library_initial")
-        entry.async_on_unload(async_track_time_interval(hass, _refresh_library, LIBRARY_REFRESH))
+    async def _refresh_library_after_install() -> None:
+        # Direkt nach der Installation ist das Radio meist noch am Neustarten; kurz mehrfach versuchen.
+        for _ in range(8):
+            await _refresh_library()
+            if radio.library:
+                return
+            await asyncio.sleep(15)
+
+    entry.async_create_background_task(hass, _refresh_library_after_install(), "squeezebox_sendspin_library_initial")
+    entry.async_on_unload(async_track_time_interval(hass, _refresh_library, LIBRARY_REFRESH))
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
