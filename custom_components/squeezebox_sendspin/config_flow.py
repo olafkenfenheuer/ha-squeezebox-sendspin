@@ -220,7 +220,9 @@ class SqueezeboxSendspinOptionsFlow(config_entries.OptionsFlow):
                     step_id="language",
                     data_schema=vol.Schema(
                         {vol.Required(CONF_LANGUAGE, default=language): _language_selector(),
-                         vol.Required(CONF_SSH_PASSWORD): str}
+                         vol.Required(CONF_SSH_PASSWORD): selector.TextSelector(
+                             selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+                         )}
                     ),
                     errors={"base": "install_failed"},
                     description_placeholders={"error": str(err)},
