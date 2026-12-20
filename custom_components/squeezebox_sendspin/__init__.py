@@ -114,6 +114,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return True
 
 
+async def async_remove_config_entry_device(hass: HomeAssistant, entry: ConfigEntry, device) -> bool:
+    """Ein verwaistes Geraet dieses Eintrags darf geloescht werden (z.B. nach dem Umzug auf media_player)."""
+    ent_reg = er.async_get(hass)
+    return not any(e.device_id == device.id for e in ent_reg.entities.values())
+
+
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if ok:
