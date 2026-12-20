@@ -34,7 +34,7 @@ class SendspinDisplayLight(LightEntity):
     def __init__(self, radio: RadioData) -> None:
         self._radio = radio
         self._attr_unique_id = f"{radio.entry.entry_id}_display"
-        self._attr_suggested_object_id = f"{slug(radio.name)}_display"
+        self.entity_id = f"light.{slug(radio.name)}_display"
         self._attr_device_info = radio.device_info
 
     @property

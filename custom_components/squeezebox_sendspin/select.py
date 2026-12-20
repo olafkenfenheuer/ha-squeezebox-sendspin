@@ -63,7 +63,7 @@ class SendspinPresetSelect(_SendspinSelectBase):
         super().__init__(radio)
         self._n = str(number)
         self._attr_unique_id = f"{radio.entry.entry_id}_preset_{number}"
-        self._attr_suggested_object_id = f"{slug(radio.name)}_preset_{number}"
+        self.entity_id = f"select.{slug(radio.name)}_preset_{number}"
         self._attr_translation_key = "preset"
         self._attr_translation_placeholders = {"number": str(number)}
         self._attr_icon = "mdi:radio"
@@ -108,7 +108,7 @@ class SendspinGroupSelect(_SendspinSelectBase):
     def __init__(self, radio: RadioData) -> None:
         super().__init__(radio)
         self._attr_unique_id = f"{radio.entry.entry_id}_group"
-        self._attr_suggested_object_id = f"{slug(radio.name)}_group"
+        self.entity_id = f"select.{slug(radio.name)}_group"
 
     @property
     def options(self) -> list[str]:
@@ -138,7 +138,7 @@ class SendspinScreenOffSelect(_SendspinSelectBase):
     def __init__(self, radio: RadioData) -> None:
         super().__init__(radio)
         self._attr_unique_id = f"{radio.entry.entry_id}_screen_off"
-        self._attr_suggested_object_id = f"{slug(radio.name)}_screen_off"
+        self.entity_id = f"select.{slug(radio.name)}_screen_off"
         self._words = _SCREEN_OFF_WORDS.get(radio.language, _SCREEN_OFF_WORDS["en"])
 
     @property
