@@ -28,6 +28,7 @@ from .const import (
     CONF_SSH_PASSWORD,
     CONF_WEBHOOK_ID,
     DEFAULT_MA_PORT,
+    DEFAULT_SSH_PASSWORD,
     DOMAIN,
     LANGUAGES,
 )
@@ -43,6 +44,18 @@ def _default_host(hass: HomeAssistant) -> str:
     except NoURLAvailableError:
         return ""
     return urlparse(url).hostname or ""
+
+
+def _password_selector() -> vol.Marker:
+    """Leer gelassen -> Werkspasswort 1234 (siehe _resolve_password)."""
+    return vol.Optional(CONF_SSH_PASSWORD, default="")
+
+
+def _resolve_password(raw: str) -> str:
+    return raw or DEFAULT_SSH_PASSWORD
+
+
+_PASSWORD_TEXT_SELECTOR = selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))
 
 
 def _language_selector(default: str = "de") -> vol.Schema:
@@ -80,7 +93,9 @@ class SqueezeboxSendspinConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             session = aiohttp_client.async_get_clientsession(self.hass)
             try:
-                mac = await RadioInstaller(session).check_radio(user_input["host"], user_input[CONF_SSH_PASSWORD])
+                mac = await RadioInstaller(session).check_radio(
+                    user_input["host"], _resolve_password(user_input[CONF_SSH_PASSWORD])
+                )
             except InstallError as err:
                 errors["base"] = "cannot_connect"
                 _LOGGER.debug("Pruefung fehlgeschlagen: %s", err)
@@ -89,7 +104,7 @@ class SqueezeboxSendspinConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 await self.async_set_unique_id(mac)
                 self._abort_if_unique_id_configured(updates={"host": user_input["host"]})
                 self._mac = mac
-                self._password = user_input.pop(CONF_SSH_PASSWORD)
+                self._password = _resolve_password(user_input.pop(CONF_SSH_PASSWORD))
                 self._data = {**user_input, CONF_MAC: mac, CONF_WEBHOOK_ID: secrets.token_hex(16)}
                 return await self.async_step_confirm()
 
@@ -103,9 +118,7 @@ class SqueezeboxSendspinConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required(CONF_MA_HOST, default=host_default): str,
                 vol.Optional(CONF_MA_PORT, default=DEFAULT_MA_PORT): int,
                 vol.Optional(CONF_HA_HOST, default=host_default): str,
-                vol.Required(CONF_SSH_PASSWORD): selector.TextSelector(
-                    selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
-                ),
+                _password_selector(): _PASSWORD_TEXT_SELECTOR,
             }
         )
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
@@ -177,11 +190,9 @@ class SqueezeboxSendspinOptionsFlow(config_entries.OptionsFlow):
     async def _ask_password(self, step_id: str, user_input: dict[str, Any] | None, extra_schema: dict | None = None):
         """Gemeinsamer erster Schritt: nur das SSH-Passwort abfragen (wird nie gespeichert)."""
         if user_input is not None and CONF_SSH_PASSWORD in user_input:
-            self._password = user_input[CONF_SSH_PASSWORD]
+            self._password = _resolve_password(user_input[CONF_SSH_PASSWORD])
             return None
-        schema = {vol.Required(CONF_SSH_PASSWORD): selector.TextSelector(
-            selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
-        )}
+        schema = {_password_selector(): _PASSWORD_TEXT_SELECTOR}
         if extra_schema:
             schema = {**extra_schema, **schema}
         return self.async_show_form(step_id=step_id, data_schema=vol.Schema(schema))
@@ -206,11 +217,7 @@ class SqueezeboxSendspinOptionsFlow(config_entries.OptionsFlow):
         except InstallError as err:
             return self.async_show_form(
                 step_id="update",
-                data_schema=vol.Schema(
-                    {vol.Required(CONF_SSH_PASSWORD): selector.TextSelector(
-                        selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
-                    )}
-                ),
+                data_schema=vol.Schema({_password_selector(): _PASSWORD_TEXT_SELECTOR}),
                 errors={"base": "install_failed"},
                 description_placeholders={"error": str(err)},
             )
@@ -222,16 +229,14 @@ class SqueezeboxSendspinOptionsFlow(config_entries.OptionsFlow):
             session = aiohttp_client.async_get_clientsession(self.hass)
             try:
                 await RadioInstaller(session).set_language(
-                    self._entry.data["host"], user_input[CONF_SSH_PASSWORD], language
+                    self._entry.data["host"], _resolve_password(user_input[CONF_SSH_PASSWORD]), language
                 )
             except InstallError as err:
                 return self.async_show_form(
                     step_id="language",
                     data_schema=vol.Schema(
                         {vol.Required(CONF_LANGUAGE, default=language): _language_selector(),
-                         vol.Required(CONF_SSH_PASSWORD): selector.TextSelector(
-                             selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
-                         )}
+                         _password_selector(): _PASSWORD_TEXT_SELECTOR}
                     ),
                     errors={"base": "install_failed"},
                     description_placeholders={"error": str(err)},
@@ -255,11 +260,7 @@ class SqueezeboxSendspinOptionsFlow(config_entries.OptionsFlow):
         except InstallError as err:
             return self.async_show_form(
                 step_id="uninstall",
-                data_schema=vol.Schema(
-                    {vol.Required(CONF_SSH_PASSWORD): selector.TextSelector(
-                        selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
-                    )}
-                ),
+                data_schema=vol.Schema({_password_selector(): _PASSWORD_TEXT_SELECTOR}),
                 errors={"base": "install_failed"},
                 description_placeholders={"error": str(err)},
             )
