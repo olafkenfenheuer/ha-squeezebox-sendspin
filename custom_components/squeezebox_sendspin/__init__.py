@@ -28,7 +28,7 @@ from .radio_data import RadioData
 LIBRARY_REFRESH = timedelta(hours=6)
 
 _LOGGER = logging.getLogger(__name__)
-PLATFORMS = [Platform.LIGHT, Platform.SELECT, Platform.UPDATE]
+PLATFORMS = [Platform.LIGHT, Platform.SELECT, Platform.SENSOR, Platform.UPDATE]
 
 SERVICE_SET_PRESET = "set_preset"
 SET_PRESET_SCHEMA = vol.Schema(

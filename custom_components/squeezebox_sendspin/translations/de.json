@@ -116,6 +116,11 @@
       "firmware": {
         "name": "Firmware"
       }
+    },
+    "sensor": {
+      "ip": {
+        "name": "IP-Adresse"
+      }
     }
   },
   "services": {
