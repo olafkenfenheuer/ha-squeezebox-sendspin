@@ -24,9 +24,14 @@ automations or helper entities. Default branch: `master`. Not an official Logite
   - `installer.py` - `RadioInstaller`: does over SSH (via `asyncssh`) what a human would do with the
     firmware repo's `install.sh`/`get.sh` by hand - downloads the latest release, copies files,
     restarts the radio. `_LEGACY_SSH_OPTIONS` enables the old key-exchange/cipher/MAC algorithms the
-    radio's `dropbear` still requires, plus `pubkey_signature_algs: ["ssh-rsa"]` - without it a
-    modern client offers `rsa-sha2-*` first and this `dropbear 0.49` rejects it even with a correct
-    key. `install()` takes *either* `password` *or* `client_key` and returns `(mac, client_key)`:
+    radio's `dropbear` still requires, plus `signature_algs: ["ssh-rsa"]` - without it a modern
+    client offers `rsa-sha2-*` first and this `dropbear 0.49` rejects it even with a correct key.
+    Use `signature_algs`, not the newer `pubkey_signature_algs` - users may have an older
+    `asyncssh` already installed (`manifest.json` only sets a minimum version) that raises a
+    `TypeError` on the newer name, which isn't an `asyncssh.Error`/`OSError` and so isn't caught -
+    that is exactly what happened in production once (see commit history). `_connect()` catches
+    `TypeError` too now, as a safety net for the next such mismatch. `install()` takes *either*
+    `password` *or* `client_key` and returns `(mac, client_key)`:
     connected by password it generates a fresh RSA keypair and pushes the public half to
     `/root/.ssh/authorized_keys` (persists across reboots in the radio's unionfs overlay, wiped only
     by a factory reset); connected by key it leaves the existing key alone and returns it unchanged.

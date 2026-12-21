@@ -3,8 +3,12 @@
 Die Radios sprechen nur veraltete SSH-Verfahren (dropbear 0.49 von 2014). asyncssh kann das,
 wenn man sie ausdruecklich erlaubt - das gilt auch fuer Pubkey-Auth: ein moderner SSH-Client
 bietet von sich aus rsa-sha2-* Signaturen an, die diese Dropbear-Version nicht versteht: ohne
-"pubkey_signature_algs": ["ssh-rsa"] schlaegt der Login mit "Permission denied" fehl, obwohl der
-Key korrekt hinterlegt ist.
+"signature_algs": ["ssh-rsa"] schlaegt der Login mit "Permission denied" fehl, obwohl der Key
+korrekt hinterlegt ist. Bewusst "signature_algs" statt des neueren "pubkey_signature_algs" -
+Letzteres kennt nicht jede bei Nutzern tatsaechlich installierte asyncssh-Version (manifest.json
+verlangt nur eine Mindestversion, keine Obergrenze) und wirft dann ein TypeError, das nicht als
+InstallError abgefangen wird ("SSHClientConnectionOptions.prepare() got an unexpected keyword
+argument"). "signature_algs" ist der aeltere, durchgehend unterstuetzte Name.
 """
 from __future__ import annotations
 
@@ -28,7 +32,7 @@ _LEGACY_SSH_OPTIONS = {
     "kex_algs": ["diffie-hellman-group14-sha1", "diffie-hellman-group1-sha1"],
     "encryption_algs": ["aes128-ctr", "aes128-cbc"],
     "mac_algs": ["hmac-sha1"],
-    "pubkey_signature_algs": ["ssh-rsa"],
+    "signature_algs": ["ssh-rsa"],
 }
 
 # Wohin der erzeugte Public Key auf dem Radio kommt (busybox/dropbear erwartet ihn hier wie bei
@@ -102,6 +106,11 @@ class RadioInstaller:
             raise InstallError("Falsches Passwort fuer das Radio.") from err
         except (asyncssh.Error, OSError) as err:
             raise InstallError(f"Keine SSH-Verbindung zu {host}: {err}") from err
+        except TypeError as err:
+            # z.B. eine zu alte installierte asyncssh-Version, die eine der _LEGACY_SSH_OPTIONS
+            # noch nicht kennt - sonst kommt beim Nutzer nur ein nichtssagendes "Unknown error
+            # occurred" an, ohne dass klar wird, woran es liegt.
+            raise InstallError(f"Unerwarteter SSH-Verbindungsfehler ({err}).") from err
 
     async def _ensure_key(self, conn: asyncssh.SSHClientConnection, client_key: str | None) -> str:
         """Ohne vorhandenen Key einen neuen erzeugen und auf dem Radio hinterlegen; mit einem
