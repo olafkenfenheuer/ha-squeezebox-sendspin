@@ -1,7 +1,10 @@
 """Sendspin-Player auf ein Squeezebox Radio bringen - das Gegenstueck zu install.sh.
 
 Die Radios sprechen nur veraltete SSH-Verfahren (dropbear 0.49 von 2014). asyncssh kann das,
-wenn man sie ausdruecklich erlaubt.
+wenn man sie ausdruecklich erlaubt - das gilt auch fuer Pubkey-Auth: ein moderner SSH-Client
+bietet von sich aus rsa-sha2-* Signaturen an, die diese Dropbear-Version nicht versteht: ohne
+"pubkey_signature_algs": ["ssh-rsa"] schlaegt der Login mit "Permission denied" fehl, obwohl der
+Key korrekt hinterlegt ist.
 """
 from __future__ import annotations
 
@@ -25,7 +28,17 @@ _LEGACY_SSH_OPTIONS = {
     "kex_algs": ["diffie-hellman-group14-sha1", "diffie-hellman-group1-sha1"],
     "encryption_algs": ["aes128-ctr", "aes128-cbc"],
     "mac_algs": ["hmac-sha1"],
+    "pubkey_signature_algs": ["ssh-rsa"],
 }
+
+# Wohin der erzeugte Public Key auf dem Radio kommt (busybox/dropbear erwartet ihn hier wie bei
+# jedem gewoehnlichen Linux); persistiert ueber die UnionFS-Overlay (/mnt/storage), also auch
+# ueber einen Neustart hinweg - nur ein Factory-Reset des Radios setzt ihn zurueck.
+_AUTHORIZED_KEYS_CMD = (
+    "mkdir -p /root/.ssh && chmod 700 /root/.ssh && "
+    "cat > /root/.ssh/authorized_keys.neu && mv /root/.ssh/authorized_keys.neu /root/.ssh/authorized_keys "
+    "&& chmod 600 /root/.ssh/authorized_keys"
+)
 
 
 class InstallError(Exception):
@@ -65,22 +78,42 @@ class RadioInstaller:
         self._release = files
         return files
 
-    async def _connect(self, host: str, password: str) -> asyncssh.SSHClientConnection:
+    async def _connect(
+        self, host: str, password: str | None = None, client_key: str | None = None
+    ) -> asyncssh.SSHClientConnection:
+        """Verbinden per Passwort oder per hinterlegtem Key - genau eines von beiden."""
         try:
             return await asyncssh.connect(
                 host,
                 username="root",
-                password=password,
+                password=password if client_key is None else None,
                 known_hosts=None,
-                client_keys=None,
+                client_keys=[asyncssh.import_private_key(client_key)] if client_key else None,
                 connect_timeout=10,
                 login_timeout=30,
                 **_LEGACY_SSH_OPTIONS,
             )
         except asyncssh.PermissionDenied as err:
+            if client_key is not None:
+                raise InstallError(
+                    "Der hinterlegte Schluessel wird vom Radio nicht mehr akzeptiert (z.B. nach einem "
+                    "Factory-Reset). Einmal ueber 'Firmware aktualisieren' mit dem Passwort neu verbinden."
+                ) from err
             raise InstallError("Falsches Passwort fuer das Radio.") from err
         except (asyncssh.Error, OSError) as err:
             raise InstallError(f"Keine SSH-Verbindung zu {host}: {err}") from err
+
+    async def _ensure_key(self, conn: asyncssh.SSHClientConnection, client_key: str | None) -> str:
+        """Ohne vorhandenen Key einen neuen erzeugen und auf dem Radio hinterlegen; mit einem
+        vorhandenen Key (gerade per Key verbunden) nichts tun - der steht dort schon."""
+        if client_key is not None:
+            return client_key
+        key = asyncssh.generate_private_key("ssh-rsa", key_size=2048)
+        public_line = key.export_public_key().decode().strip()
+        result = await conn.run(_AUTHORIZED_KEYS_CMD, input=f"{public_line}\n", timeout=20, check=False)
+        if result.exit_status != 0:
+            raise InstallError(f"Schluessel konnte nicht auf dem Radio hinterlegt werden: {result.stderr}")
+        return key.export_private_key().decode()
 
     async def _put(self, conn: asyncssh.SSHClientConnection, data: bytes, target: str, mode: str) -> None:
         """Datei schreiben und per Pruefsumme bestaetigen, wie install.sh es tut."""
@@ -111,7 +144,8 @@ class RadioInstaller:
     async def install(
         self,
         host: str,
-        password: str,
+        password: str | None = None,
+        client_key: str | None = None,
         *,
         ma_host: str,
         name: str,
@@ -120,8 +154,14 @@ class RadioInstaller:
         ha_host: str,
         ha_port: int,
         webhook_id: str,
-    ) -> str:
-        """Den Player installieren. Gibt die MAC-Adresse des Radios zurueck."""
+    ) -> tuple[str, str]:
+        """Den Player installieren. Gibt (MAC-Adresse, Client-Key) zurueck.
+
+        Mit Passwort verbunden wird dabei ein neuer Key erzeugt und auf dem Radio hinterlegt
+        (ueberschreibt einen eventuell vorhandenen); mit einem Key verbunden bleibt der
+        unveraendert - er ist dort ja schon hinterlegt. So liefert dieser Aufruf immer den
+        Key, der in der ConfigEntry gespeichert werden sollte.
+        """
         files = await self._fetch_release()
         version, _ = await fetch_latest_release(self._session)
         try:
@@ -129,7 +169,7 @@ class RadioInstaller:
         except KeyError as err:
             raise InstallError("build/sendspin-radio fehlt im Release-Archiv.") from err
 
-        async with await self._connect(host, password) as conn:
+        async with await self._connect(host, password=password, client_key=client_key) as conn:
             check = await conn.run("grep -q 'Baby Board' /proc/cpuinfo", timeout=10, check=False)
             if check.exit_status != 0:
                 raise InstallError("Das ist kein Squeezebox Radio (oder SSH ist nicht aktiv).")
@@ -149,8 +189,9 @@ class RadioInstaller:
 
             await conn.run("rm -f /etc/sendspin-aus /etc/sendspin-einmal; sync", timeout=20, check=False)
             mac = await conn.run("cat /sys/class/net/eth0/address", timeout=10)
+            new_client_key = await self._ensure_key(conn, client_key)
             await conn.run("(sleep 1; reboot) >/dev/null 2>&1 </dev/null &", timeout=10, check=False)
-            return mac.stdout.strip()
+            return mac.stdout.strip(), new_client_key
 
     async def set_language(self, host: str, password: str, language: str) -> None:
         """Sprache auf dem Radio umstellen (/etc/sendspin-sprache) und den Client neu starten."""

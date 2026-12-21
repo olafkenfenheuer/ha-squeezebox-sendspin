@@ -11,6 +11,9 @@ CONF_HA_HOST = "ha_host"
 CONF_WEBHOOK_ID = "webhook_id"
 CONF_SSH_PASSWORD = "ssh_password"  # nur im Config-Flow, nie gespeichert
 DEFAULT_SSH_PASSWORD = "1234"  # Werkspasswort; wird genommen, wenn das Feld leer gelassen wird
+# Bei jeder erfolgreichen Passwort-Installation neu erzeugt und auf dem Radio hinterlegt (RadioInstaller),
+# damit spaetere Installationen (v.a. ueber den Update-Button) ohne Passwortabfrage auskommen.
+CONF_SSH_KEY = "ssh_key"
 
 DEFAULT_MA_PORT = 8095
 
