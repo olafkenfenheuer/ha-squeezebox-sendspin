@@ -5,6 +5,8 @@ eigenen Sendspin-Player fuer die Logitech **Squeezebox Radio** / **UE Smart Radi
 Player direkt aufs Radio und legt danach Presets, Gruppen-Taste und Display-Steuerung in Home Assistant an - ohne
 Helfer-Entitaeten oder eigene Automationen von Hand anzulegen.
 
+![Wiedergabe](docs/screen-wiedergabe.png) ![Menü](docs/screen-menue-v5.png)
+
 [English version](README.md)
 
 ## Voraussetzungen
@@ -60,6 +62,15 @@ Originaloberflaeche wieder her). Jede dieser Aktionen fragt bei Bedarf noch einm
 Das Radio spricht nur ein veraltetes SSH (dropbear von 2014). Diese Integration erlaubt die dafuer noetigen alten
 Verfahren **nur fuer die Verbindung zu diesem einen Geraet**, nirgendwo sonst in Home Assistant. Das SSH-Passwort
 wird nie gespeichert, nur fuer den jeweiligen Vorgang im Arbeitsspeicher gehalten.
+
+## Fehlersuche
+
+* **Home Assistant bietet zusaetzlich eine „squeezebox" / „Lyrion Music Server"-Integration zur Einrichtung
+  an:** Das ist Home Assistants eigene, unabhaengige eingebaute Integration fuer einen echten Logitech-/Lyrion
+  Media Server. Sie reagiert auf dieselbe Hardware-Adresse des Radios wie die Erkennung dieser Integration,
+  obwohl dort kein solcher Server laeuft - nur der von dieser Integration installierte Sendspin-Player. Dort
+  **Ignorieren** waehlen; die Meldung kann bei jeder neuen DHCP-Adresse des Radios wieder auftauchen (z. B.
+  nach einem Neustart) und dann einfach erneut ignoriert werden, ohne Auswirkung auf Radio oder Integration.
 
 ## Lizenz
 
