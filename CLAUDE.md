@@ -24,7 +24,13 @@ automations or helper entities. Default branch: `master`. Not an official Logite
   - `installer.py` - `RadioInstaller`: does over SSH (via `asyncssh`) what a human would do with the
     firmware repo's `install.sh`/`get.sh` by hand - downloads the latest release, copies files,
     restarts the radio. `_LEGACY_SSH_OPTIONS` enables the old key-exchange/cipher/MAC algorithms the
-    radio's `dropbear` still requires.
+    radio's `dropbear` still requires, plus `pubkey_signature_algs: ["ssh-rsa"]` - without it a
+    modern client offers `rsa-sha2-*` first and this `dropbear 0.49` rejects it even with a correct
+    key. `install()` takes *either* `password` *or* `client_key` and returns `(mac, client_key)`:
+    connected by password it generates a fresh RSA keypair and pushes the public half to
+    `/root/.ssh/authorized_keys` (persists across reboots in the radio's unionfs overlay, wiped only
+    by a factory reset); connected by key it leaves the existing key alone and returns it unchanged.
+    Callers are expected to store the returned key in the config entry.
   - `__init__.py` - `async_setup_entry`/`async_unload_entry`, `PLATFORMS = [LIGHT, SELECT, UPDATE]`;
     `service: set_preset`; `_link_to_media_player_device()` merges this integration's device with the
     Music Assistant player device that shares the radio's MAC, so both show up on one device page;
@@ -39,7 +45,11 @@ automations or helper entities. Default branch: `master`. Not an official Logite
     `SendspinScreenOffSelect` (`SCREEN_OFF_MINUTES`, German option labels via `_SCREEN_OFF_WORDS`)
   - `update.py` - `SendspinFirmwareUpdate`: compares `/etc/sendspin-version` (reported by the radio,
     written by the firmware's `install.sh -V`) against `release_info.py`'s latest-GitHub-release
-    check (`_CHECK_INTERVAL = 1h`); install path re-runs `RadioInstaller`
+    check (`_CHECK_INTERVAL = 1h`). `supported_features` (hence the install button) only reports
+    `INSTALL` once `CONF_SSH_KEY` is in the config entry - `async_install()` then calls
+    `RadioInstaller.install()` with that key, no password prompt. Entries without a key yet (created
+    before this existed) fall back to the password-based `Konfigurieren -> "Firmware aktualisieren"`
+    options-flow step (`async_step_update`), which also plants the key for next time.
   - `release_info.py` - `fetch_latest_release()`, 1h TTL cache of the firmware repo's latest tag
   - `library.py` - `fetch_library()`: gets the preset dropdown's choices (radio stations +
     playlists) by calling the existing media player's own `media_player/browse_media` over Home
@@ -70,7 +80,9 @@ green run of each. `release-zip.yaml` attaches a `squeezebox_sendspin.zip` to ev
   users via HACS or via `update.py`'s install path - HACS and the `hacs/default` submission process
   both expect the live release to match the latest green commit.
 - Never store or log the SSH password; `_resolve_password()` is the only place it should touch
-  anything beyond a single `RadioInstaller` call.
+  anything beyond a single `RadioInstaller` call. The generated `CONF_SSH_KEY` is not the user's
+  password and is fine to store in the config entry - it's a credential this integration created
+  and controls, exactly to avoid ever needing the real password again.
 - Keep `DISPLAY_PORT` (8929) and the webhook command set here in sync with `app/ha.h` in the
   `squeezebox-sendspin` firmware repo - they're two halves of one protocol.
 - When adding a user-facing string or a new language option, update both `strings.json` and

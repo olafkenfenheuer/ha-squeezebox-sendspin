@@ -25,6 +25,7 @@ from .const import (
     CONF_MA_HOST,
     CONF_MA_PORT,
     CONF_MAC,
+    CONF_SSH_KEY,
     CONF_SSH_PASSWORD,
     CONF_WEBHOOK_ID,
     DEFAULT_MA_PORT,
@@ -130,7 +131,7 @@ class SqueezeboxSendspinConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 self._data[CONF_HA_HOST] = self._data[CONF_MA_HOST]
             session = aiohttp_client.async_get_clientsession(self.hass)
             try:
-                await RadioInstaller(session).install(
+                _mac, client_key = await RadioInstaller(session).install(
                     self._data["host"],
                     self._password,
                     ma_host=self._data[CONF_MA_HOST],
@@ -148,6 +149,7 @@ class SqueezeboxSendspinConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     errors={"base": "install_failed"},
                     description_placeholders={"error": str(err)},
                 )
+            self._data[CONF_SSH_KEY] = client_key
             return self.async_create_entry(title=self._data["name"], data=self._data)
 
         return self.async_show_form(
@@ -198,14 +200,20 @@ class SqueezeboxSendspinOptionsFlow(config_entries.OptionsFlow):
         return self.async_show_form(step_id=step_id, data_schema=vol.Schema(schema))
 
     async def async_step_update(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
-        form = await self._ask_password("update", user_input)
-        if form is not None:
-            return form
+        """Mit hinterlegtem Key laeuft das ohne Passwortabfrage; ohne (aeltere Eintraege, oder
+        der Key wurde ungueltig) wird einmalig das Passwort gebraucht - dabei wird dann auch
+        gleich ein Key fuer kuenftige Male hinterlegt."""
+        existing_key = self._entry.data.get(CONF_SSH_KEY)
+        if existing_key is None:
+            form = await self._ask_password("update", user_input)
+            if form is not None:
+                return form
         session = aiohttp_client.async_get_clientsession(self.hass)
         try:
-            await RadioInstaller(session).install(
+            _mac, client_key = await RadioInstaller(session).install(
                 self._entry.data["host"],
-                self._password,
+                password=None if existing_key else self._password,
+                client_key=existing_key,
                 ma_host=self._entry.data[CONF_MA_HOST],
                 name=self._entry.data["name"],
                 title=self._entry.data["title"],
@@ -220,6 +228,10 @@ class SqueezeboxSendspinOptionsFlow(config_entries.OptionsFlow):
                 data_schema=vol.Schema({_password_selector(): _PASSWORD_TEXT_SELECTOR}),
                 errors={"base": "install_failed"},
                 description_placeholders={"error": str(err)},
+            )
+        if client_key != existing_key:
+            self.hass.config_entries.async_update_entry(
+                self._entry, data={**self._entry.data, CONF_SSH_KEY: client_key}
             )
         return self.async_create_entry(title="", data={})
 

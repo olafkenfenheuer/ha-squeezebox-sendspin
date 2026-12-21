@@ -1,24 +1,35 @@
 """Hinweis, ob ein neues Firmware-Release auf GitHub liegt (siehe release_info.py).
 
-Nur eine Anzeige, kein Install-Knopf: Eine Installation braucht das SSH-Passwort des Radios,
-das hier niemand automatisch abfragen kann. Zum Aktualisieren: Geraet -> Konfigurieren ->
-"Firmware aktualisieren" (config_flow.py, async_step_update).
+Der Install-Knopf nutzt den in der ConfigEntry hinterlegten SSH-Key (installer.py erzeugt ihn bei
+der ersten passwortbasierten Installation) - ohne Key (aeltere Eintraege) bleibt nur die Anzeige,
+Aktualisieren geht dann ueber Geraet -> Konfigurieren -> "Firmware aktualisieren"
+(config_flow.py, async_step_update), was dabei auch gleich einen Key fuer kuenftige Male anlegt.
 """
 from __future__ import annotations
 
 import logging
 from datetime import timedelta
 
-from homeassistant.components.update import UpdateDeviceClass, UpdateEntity
+from homeassistant.components.update import UpdateDeviceClass, UpdateEntity, UpdateEntityFeature
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import aiohttp_client
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_time_interval
 
-from .const import DOMAIN, SIGNAL_STATUS
+from .const import (
+    CONF_HA_HOST,
+    CONF_LANGUAGE,
+    CONF_MA_HOST,
+    CONF_SSH_KEY,
+    CONF_WEBHOOK_ID,
+    DOMAIN,
+    SIGNAL_STATUS,
+)
 from .helpers import slug
+from .installer import InstallError, RadioInstaller
 from .radio_data import RadioData
 from .release_info import fetch_latest_release
 
@@ -62,6 +73,46 @@ class SendspinFirmwareUpdate(UpdateEntity):
     @property
     def release_url(self) -> str | None:
         return self._release_url
+
+    @property
+    def supported_features(self) -> UpdateEntityFeature:
+        # Nur mit hinterlegtem Key (siehe installer.py) - sonst bleibt es bei der reinen Anzeige.
+        if self._radio.entry.data.get(CONF_SSH_KEY):
+            return UpdateEntityFeature.INSTALL
+        return UpdateEntityFeature(0)
+
+    async def async_install(self, version: str | None, backup: bool, **kwargs) -> None:
+        data = self._radio.entry.data
+        client_key = data.get(CONF_SSH_KEY)
+        if not client_key:
+            raise HomeAssistantError(
+                "Kein Schluessel hinterlegt. Einmal ueber Geraet -> Konfigurieren -> "
+                "'Firmware aktualisieren' mit Passwort verbinden."
+            )
+        self._attr_in_progress = True
+        self.async_write_ha_state()
+        session = aiohttp_client.async_get_clientsession(self._hass)
+        try:
+            _mac, new_key = await RadioInstaller(session).install(
+                data["host"],
+                client_key=client_key,
+                ma_host=data[CONF_MA_HOST],
+                name=data["name"],
+                title=data["title"],
+                language=data[CONF_LANGUAGE],
+                ha_host=data[CONF_HA_HOST],
+                ha_port=8123,
+                webhook_id=data[CONF_WEBHOOK_ID],
+            )
+        except InstallError as err:
+            raise HomeAssistantError(str(err)) from err
+        finally:
+            self._attr_in_progress = False
+            self.async_write_ha_state()
+        if new_key != client_key:
+            self._hass.config_entries.async_update_entry(
+                self._radio.entry, data={**self._radio.entry.data, CONF_SSH_KEY: new_key}
+            )
 
     async def async_added_to_hass(self) -> None:
         self.async_on_remove(
