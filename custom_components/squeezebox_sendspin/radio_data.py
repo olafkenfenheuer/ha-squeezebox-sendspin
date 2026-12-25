@@ -8,7 +8,7 @@ from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.storage import Store
 
-from .const import CONF_HA_HOST, CONF_LANGUAGE, CONF_MA_HOST, CONF_MAC, CONF_WEBHOOK_ID, DOMAIN
+from .const import CONF_BUTTONS, CONF_HA_HOST, CONF_LANGUAGE, CONF_MA_HOST, CONF_MAC, CONF_WEBHOOK_ID, DOMAIN
 
 STORAGE_VERSION = 1
 
@@ -32,6 +32,7 @@ class RadioData:
     presets: dict = field(default_factory=dict)  # "1".."6" -> Medien-URI
     preset_names: dict = field(default_factory=dict)  # "1".."6" -> Anzeigename
     group_entity_id: str = ""
+    buttons: dict = field(default_factory=dict)  # Tasten-Name -> True/False (an HA senden)
 
     # von Music Assistant geladen, falls ein Token eingerichtet ist (sonst leer)
     library: dict = field(default_factory=dict)  # Anzeigename -> Medien-URI
@@ -89,6 +90,7 @@ class RadioData:
             self.preset_names = data.get("preset_names", {})
             self.group_entity_id = data.get("group_entity_id", "")
             self.display_timeout = data.get("display_timeout", 0)
+            self.buttons = data.get(CONF_BUTTONS, {})
 
     async def async_save(self) -> None:
         await self.store.async_save(
@@ -97,5 +99,6 @@ class RadioData:
                 "preset_names": self.preset_names,
                 "group_entity_id": self.group_entity_id,
                 "display_timeout": self.display_timeout,
+                CONF_BUTTONS: self.buttons,
             }
         )

@@ -5,6 +5,7 @@
     "@olafkenfenheuer"
   ],
   "config_flow": true,
+  "dependencies": ["webhook"],
   "dhcp": [
     {
       "macaddress": "000420*"

@@ -214,6 +214,22 @@ class RadioInstaller:
             await self._put(conn, f"{name}\n".encode(), "/etc/sendspin-name", "644")
             await conn.run("killall sendspin-radio", timeout=10, check=False)
 
+    async def set_buttons(self, host: str, password: str | None = None,
+                          client_key: str | None = None, buttons: dict[str, bool] | None = None) -> None:
+        """Button-Filter auf dem Radio schreiben (/etc/sendspin-buttons) und Client neu starten.
+
+        Format der Datei: eine Zeile pro Taste "name=0|1". Die Firmware liest das beim Start
+        (siehe app/ha.h, ButtonFilter). Der technische "status"-Report ist keine Taste und
+        wird immer gesendet.
+        """
+        if buttons is None:
+            buttons = {}
+        lines = [f"{name}={1 if on else 0}" for name, on in sorted(buttons.items())]
+        data = ("\n".join(lines) + "\n").encode() if lines else b""
+        async with await self._connect(host, password=password, client_key=client_key) as conn:
+            await self._put(conn, data, "/etc/sendspin-buttons", "644")
+            await conn.run("killall sendspin-radio", timeout=10, check=False)
+
     async def uninstall(self, host: str, password: str) -> None:
         """Player entfernen, Originaloberflaeche wiederherstellen (wie install.sh -u)."""
         async with await self._connect(host, password) as conn:

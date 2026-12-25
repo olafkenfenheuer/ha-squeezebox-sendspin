@@ -20,7 +20,7 @@ from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_time_interval
 
-from .const import DOMAIN, SIGNAL_STATUS, EVENT_BELL
+from .const import DOMAIN, SIGNAL_STATUS, EVENT_BELL, EVENT_BUTTON
 from .helpers import find_media_player
 from .library import LibraryError, fetch_library
 from .radio_data import RadioData
@@ -78,6 +78,20 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             await _toggle_group(hass, radio)
         elif button == "glocke":
             hass.bus.async_fire(EVENT_BELL, {"name": radio.name, "entry_id": entry.entry_id})
+        # Generisches Event fuer jede von der Firmware freigegebene Taste - damit kann man
+        # im Automation-Editor einfach auf "squeezebox_sendspin_button" triggern.
+        if isinstance(button, str) and button != "status":
+            device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+            hass.bus.async_fire(
+                EVENT_BUTTON,
+                {
+                    "name": radio.name,
+                    "entry_id": entry.entry_id,
+                    "button": button,
+                    "device_id": device.id if device else None,
+                    "mac": radio.mac,
+                },
+            )
         return web.Response(text="")
 
     webhook.async_register(

@@ -57,6 +57,66 @@ Medien-Link setzen, der nicht in der Liste steht.
 die neueste Version bringen, die Display-Sprache wechseln, oder das Radio entfernen (stellt die
 Originaloberflaeche wieder her). Jede dieser Aktionen fragt bei Bedarf noch einmal das SSH-Passwort ab.
 
+### Tasten als Automation-Trigger
+
+Unter **Tastendrücke an Home Assistant senden** lässt sich für jede physische Taste einzeln festlegen, ob ihr
+Druck an Home Assistant gemeldet werden soll — einschließlich **Preset 1 bis 6, Plus und Glocke**. Die Auswahl wird
+auf dem Radio in `/etc/sendspin-buttons` gespeichert; danach startet die Integration den Sendspin-Client neu.
+Beim ersten Öffnen der erweiterten Auswahl sind Presets, Plus und Glocke voreingestellt, damit ihre bisherigen
+Funktionen erhalten bleiben. **Wird eine dieser Tasten deaktiviert, stoppt auch ihre bisherige HA-Funktion**: Ein
+Preset spielt dann nichts mehr ab, Plus schaltet keine Gruppe und die Glocke löst kein Glocken-Event mehr aus,
+weil die Firmware keinen Webhook sendet. Der technische Statusbericht ist keine Taste und wird immer gesendet.
+
+Jede übertragene Taste löst das Event `squeezebox_sendspin_button` aus; die Glocke löst zusätzlich das
+bisherige `squeezebox_sendspin_bell` aus. In **Entwicklerwerkzeuge → Ereignisse** auf dieses Event lauschen und die
+gewünschte Taste drücken. Für eine Automation als Trigger **Ereignis** wählen:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: squeezebox_sendspin_button
+    event_data:
+      button: playpause
+      entry_id: DEINE_ENTRY_ID
+actions:
+  - action: light.toggle
+    target:
+      entity_id: light.deine_lampe
+```
+
+Das Event enthält `name`, `entry_id`, `button`, `device_id` und `mac`. Die verfügbaren Werte für `button` sind
+`home`, `back`, `play`, `playpause` (die separate Pause-Taste), `next`, `previous`, `mute`, `power`, `wheel_press`,
+`volume_up`, `volume_down`, `preset_1` bis `preset_6`, `plus` und `glocke` — jeweils nur, wenn die Taste in der
+Auswahl aktiviert ist.
+
+Für eine Benachrichtigung bei jeder aktivierten Taste eines Radios lässt du `button` weg und behältst dessen
+`entry_id`. Dieses Beispiel verwendet eine Benachrichtigung pro Radio und Taste, statt bei jedem Druck eine neue
+anzulegen:
+
+```yaml
+alias: Squeezebox Radio - alle Tasten
+triggers:
+  - trigger: event
+    event_type: squeezebox_sendspin_button
+    event_data:
+      entry_id: DEINE_ENTRY_ID
+actions:
+  - action: persistent_notification.create
+    data:
+      notification_id: "squeezebox_{{ trigger.event.data.entry_id }}_{{ trigger.event.data.button }}"
+      title: "Taste am {{ trigger.event.data.name }}"
+      message: "Taste: {{ trigger.event.data.button }}"
+mode: queued
+max: 20
+```
+
+Wenn du `event_data` komplett weglässt, reagiert die Automation auf Tasten aller eingerichteten Radios. Die
+`entry_id` eines Radios steht in seinen Eventdaten unter **Entwicklerwerkzeuge → Ereignisse**. Sie ist die
+interne Config-Entry-ID von Home Assistant, nicht die MAC-Adresse, Device-ID oder Webhook-ID.
+
+Tasten-Events, Options-Flow, Dokumentation und Gerätetests wurden mit **Mistral Vibe** vorbereitet. Alle 19
+aktivierten Tasten sowie das Unterdrücken deaktivierter Tasten wurden an einem Squeezebox Radio getestet.
+
 ## Sicherheit
 
 Das Radio spricht nur ein veraltetes SSH (dropbear von 2014). Diese Integration erlaubt die dafuer noetigen alten

@@ -40,7 +40,8 @@
           "update": "Update firmware",
           "language": "Change display language",
           "uninstall": "Remove and restore the original interface",
-          "rename": "Rename"
+          "rename": "Rename",
+          "buttons": "Button presses to send to Home Assistant"
         }
       },
       "mass": {
@@ -84,6 +85,35 @@
         "description": "Changes the name Music Assistant shows for this radio. Useful if it ever merged with another player under the same name.",
         "data": {
           "name": "Name (as it should appear in Music Assistant)",
+          "ssh_password": "Radio's SSH password"
+        },
+        "data_description": {
+          "ssh_password": "Leave empty to use the factory password 1234."
+        }
+      },
+      "buttons": {
+        "title": "Button presses",
+        "description": "Choose which physical buttons are sent to Home Assistant as 'squeezebox_sendspin_button' events for automations. Disabling a preset, plus or bell also stops its existing Home Assistant function, because no webhook is sent. The technical status report is always sent.",
+        "data": {
+          "home": "Home/Menu button",
+          "back": "Back (left arrow)",
+          "play": "Play",
+          "playpause": "Pause",
+          "next": "Next track",
+          "previous": "Previous track",
+          "mute": "Mute",
+          "power": "Power",
+          "wheel_press": "Big wheel pressed",
+          "volume_up": "Volume +",
+          "volume_down": "Volume -",
+          "preset_1": "Preset 1",
+          "preset_2": "Preset 2",
+          "preset_3": "Preset 3",
+          "preset_4": "Preset 4",
+          "preset_5": "Preset 5",
+          "preset_6": "Preset 6",
+          "plus": "Plus (group)",
+          "glocke": "Bell",
           "ssh_password": "Radio's SSH password"
         },
         "data_description": {
