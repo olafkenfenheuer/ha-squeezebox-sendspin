@@ -1,4 +1,4 @@
-"""Presets, Gruppe (Plus-Taste) und "Display aus", je als Auswahl in Home Assistant."""
+"""Presets, Gruppe, Display-Timeout sowie Uhr-Design als Auswahlen in Home Assistant."""
 from __future__ import annotations
 
 import logging
@@ -27,12 +27,22 @@ _SCREEN_OFF_WORDS = {
     "nl": ["Nooit", "1 min", "5 min", "15 min", "60 min"],
 }
 
+# Anzeigetexte passend zu app/i18n.h; die Reihenfolge entspricht den Firmware-Indizes.
+_CLOCK_THEME_WORDS = {
+    "de": ["Klassisch", "Kompakt", "Fokus", "Fat"],
+    "en": ["Classic", "Compact", "Focus", "Fat"],
+    "fr": ["Classique", "Compact", "Focus", "Fat"],
+    "es": ["Clásico", "Compacto", "Enfoque", "Fat"],
+    "nl": ["Klassiek", "Compact", "Focus", "Fat"],
+}
+
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     radio: RadioData = hass.data[DOMAIN][entry.entry_id]
     entities = [SendspinPresetSelect(radio, n) for n in range(1, 7)]
     entities.append(SendspinGroupSelect(radio))
     entities.append(SendspinScreenOffSelect(radio))
+    entities.append(SendspinClockThemeSelect(radio))
     async_add_entities(entities)
 
 
@@ -163,4 +173,43 @@ class SendspinScreenOffSelect(_SendspinSelectBase):
             return
         self._radio.display_timeout = minutes
         await self._radio.async_save()
+        self.async_write_ha_state()
+
+
+class SendspinClockThemeSelect(_SendspinSelectBase):
+    """Uhr-Design auf dem Radio (siehe app/menu.h Page::ClockTheme); das Radio speichert selbst."""
+
+    _attr_translation_key = "clock_theme"
+    _attr_icon = "mdi:clock-outline"
+
+    def __init__(self, radio: RadioData) -> None:
+        super().__init__(radio)
+        self._attr_unique_id = f"{radio.entry.entry_id}_clock_theme"
+        self.entity_id = f"select.{slug(radio.name)}_clock_theme"
+        self._words = _CLOCK_THEME_WORDS.get(radio.language, _CLOCK_THEME_WORDS["en"])
+
+    @property
+    def available(self) -> bool:
+        return bool(self._radio.ip)
+
+    @property
+    def options(self) -> list[str]:
+        return self._words
+
+    @property
+    def current_option(self) -> str:
+        theme = self._radio.clock_theme
+        return self._words[theme] if 0 <= theme < len(self._words) else self._words[0]
+
+    async def async_select_option(self, option: str) -> None:
+        theme = self._words.index(option)
+        session = aiohttp_client.async_get_clientsession(self.hass)
+        url = f"http://{self._radio.ip}:{DISPLAY_PORT}/display?key={self._radio.webhook_id}&theme={theme}"
+        try:
+            async with session.get(url, timeout=5) as resp:
+                resp.raise_for_status()
+        except Exception as err:  # noqa: BLE001 - das Radio darf auch mal nicht erreichbar sein
+            _LOGGER.warning("Uhr-Design von %s nicht erreichbar: %s", self._radio.name, err)
+            return
+        self._radio.clock_theme = theme  # das Radio meldet den Wert auch per Status-Webhook zurueck
         self.async_write_ha_state()

@@ -129,6 +129,9 @@
     "light": {
       "display": {
         "name": "Display"
+      },
+      "clock_color": {
+        "name": "Clock color"
       }
     },
     "select": {
@@ -140,6 +143,9 @@
       },
       "screen_off": {
         "name": "Screen off"
+      },
+      "clock_theme": {
+        "name": "Clock theme"
       }
     },
     "update": {

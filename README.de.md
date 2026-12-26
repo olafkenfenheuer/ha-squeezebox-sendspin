@@ -36,7 +36,9 @@ Am Geraet des Radios (Einstellungen → Geraete & Dienste → das Radio):
 | Entitaet | Wirkung |
 |---|---|
 | `light.<radio>_display` | Display an/aus, Helligkeit (ohne Angabe gilt die Einstellung im Radio-Menue) |
+| `light.<radio>_clock_color` | freie RGB-Farbe von Ruhe-Uhr und Akzenten mit Farbwähler; aus stellt den Standard-Look (weiß/türkis) wieder her |
 | `select.<radio>_screen_off` | automatisch ausschalten nach Nie/1/5/15/60 Minuten ohne Wiedergabe |
+| `select.<radio>_clock_theme` | Uhr-Design im Ruhezustand: Klassisch/Kompakt/Fokus/Fat (auf dem Radio gespeichert, auch im Radio-Menü wählbar) |
 | `select.<radio>_preset_1` … `_6` | was die Preset-Tasten am Radio abspielen |
 | `select.<radio>_group` | welche Wiedergabegruppe die Plus-Taste am Radio ein- und ausschaltet |
 

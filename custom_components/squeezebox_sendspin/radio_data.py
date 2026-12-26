@@ -26,6 +26,9 @@ class RadioData:
     display_on: bool = True
     display_level: int = 0
     display_timeout: int = 0
+    clock_theme: int = 0  # Uhr-Design am Radio (0..3), vom Status-Webhook gemeldet
+    clock_color_default: bool = True  # Standard = weisse Uhr/tuerkise Akzente statt freier RGB-Farbe
+    clock_rgb: tuple[int, int, int] = (240, 240, 240)  # zuletzt gewaehlte RGB-Farbe, vom Radio gemeldet
     firmware_version: str = ""  # Release-Tag, z.B. "v0.6.3"; leer bei alter Firmware ohne das Feld
 
     # dauerhaft gespeichert (ueberlebt einen Neustart von Home Assistant)

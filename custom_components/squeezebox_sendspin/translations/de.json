@@ -129,6 +129,9 @@
     "light": {
       "display": {
         "name": "Display"
+      },
+      "clock_color": {
+        "name": "Uhr-Farbe"
       }
     },
     "select": {
@@ -140,6 +143,9 @@
       },
       "screen_off": {
         "name": "Display aus"
+      },
+      "clock_theme": {
+        "name": "Uhr-Design"
       }
     },
     "update": {

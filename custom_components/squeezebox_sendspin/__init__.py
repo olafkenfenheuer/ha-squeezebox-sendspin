@@ -64,6 +64,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             radio.display_level = int(data.get("level", 0) or 0)
             if "timeout" in data:
                 radio.display_timeout = int(data["timeout"])
+            if "theme" in data:
+                radio.clock_theme = min(3, max(0, int(data["theme"]) or 0))
+            if isinstance(data.get("color_default"), bool):
+                radio.clock_color_default = data["color_default"]
+            if isinstance(data.get("color"), list) and len(data["color"]) == 3:
+                try:
+                    color = tuple(int(channel) for channel in data["color"])
+                    if all(0 <= channel <= 255 for channel in color):
+                        radio.clock_rgb = color
+                except (TypeError, ValueError):
+                    pass  # ungueltigen Farbstatus ignorieren und letzten gueltigen Wert behalten
             if data.get("version"):
                 radio.firmware_version = data["version"]
             async_dispatcher_send(hass, SIGNAL_STATUS.format(entry_id=entry.entry_id))

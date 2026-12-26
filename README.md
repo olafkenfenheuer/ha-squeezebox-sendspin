@@ -36,7 +36,9 @@ On the radio's device page (Settings → Devices & Services → the radio):
 | Entity | Effect |
 |---|---|
 | `light.<radio>_display` | display on/off, brightness (without a value, the radio menu's own setting applies) |
+| `light.<radio>_clock_color` | free RGB color of the idle clock and its accents, with color picker; off restores the default white/turquoise look |
 | `select.<radio>_screen_off` | turn the display off automatically after never/1/5/15/60 minutes without playback |
+| `select.<radio>_clock_theme` | clock design on the idle screen: Classic / Compact / Focus / Fat (stored on the radio, also selectable in the radio menu) |
 | `select.<radio>_preset_1` … `_6` | what the preset buttons on the radio play |
 | `select.<radio>_group` | which playback group the radio's plus button joins or leaves |
 
