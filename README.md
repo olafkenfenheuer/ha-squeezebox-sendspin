@@ -36,7 +36,9 @@ On the radio's device page (Settings → Devices & Services → the radio):
 | Entity | Effect |
 |---|---|
 | `light.<radio>_display` | display on/off, brightness (without a value, the radio menu's own setting applies) |
+| `light.<radio>_clock_color` | free RGB color of the idle clock and its accents, with color picker; off restores the default white/turquoise look |
 | `select.<radio>_screen_off` | turn the display off automatically after never/1/5/15/60 minutes without playback |
+| `select.<radio>_clock_theme` | clock design on the idle screen: Classic / Compact / Focus / Fat (stored on the radio, also selectable in the radio menu) |
 | `select.<radio>_preset_1` … `_6` | what the preset buttons on the radio play |
 | `select.<radio>_group` | which playback group the radio's plus button joins or leaves |
 
@@ -52,6 +54,64 @@ also be set directly with the service `squeezebox_sendspin.set_preset`, for a me
 Via the three dots on the device page → the integration's settings: change the Music Assistant host, update the
 firmware to the latest release, change the display language, or remove the radio (restores the original
 interface). Each of these asks for the SSH password again if needed.
+
+### Buttons as automation triggers
+
+Under **Button presses to send to Home Assistant**, every physical button can be enabled or disabled individually,
+including **presets 1–6, plus and bell**. The selection is stored on the radio as `/etc/sendspin-buttons`; the
+integration then restarts the Sendspin client. When the expanded selection is first opened, presets, plus and bell
+are enabled to preserve their existing functions. **Disabling one of these buttons also stops its existing Home
+Assistant function**: a preset no longer plays media, plus no longer switches groups, and the bell no longer fires
+its bell event, because the firmware sends no webhook. The technical status report is not a button and is always sent.
+
+Every transmitted button fires `squeezebox_sendspin_button`; the bell additionally fires the existing
+`squeezebox_sendspin_bell` event. Listen for this event under **Developer tools → Events**, then press the
+desired button. Use **Event** as the automation
+trigger:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: squeezebox_sendspin_button
+    event_data:
+      button: playpause
+      entry_id: YOUR_ENTRY_ID
+actions:
+  - action: light.toggle
+    target:
+      entity_id: light.your_light
+```
+
+The event contains `name`, `entry_id`, `button`, `device_id` and `mac`. Available `button` values are `home`,
+`back`, `play`, `playpause` (the separate pause button), `next`, `previous`, `mute`, `power`, `wheel_press`,
+`volume_up`, `volume_down`, `preset_1` through `preset_6`, `plus` and `glocke` — provided the button is enabled.
+
+To notify on every enabled button of one radio, omit `button` and keep its `entry_id`. This example reuses one
+notification per radio and button instead of creating a new notification for every press:
+
+```yaml
+alias: Squeezebox Radio - all buttons
+triggers:
+  - trigger: event
+    event_type: squeezebox_sendspin_button
+    event_data:
+      entry_id: YOUR_ENTRY_ID
+actions:
+  - action: persistent_notification.create
+    data:
+      notification_id: "squeezebox_{{ trigger.event.data.entry_id }}_{{ trigger.event.data.button }}"
+      title: "Button on {{ trigger.event.data.name }}"
+      message: "Button: {{ trigger.event.data.button }}"
+mode: queued
+max: 20
+```
+
+Omit `event_data` entirely to react to buttons from every configured radio. You can find a radio's
+`entry_id` in the event data under **Developer tools → Events**. It is Home Assistant's internal config-entry
+ID, not the MAC address, device ID or webhook ID.
+
+Button events, the options flow, documentation and on-device tests were prepared with **Mistral Vibe**.
+All 19 enabled buttons and the suppression of disabled buttons were tested on a Squeezebox Radio.
 
 ## Security
 

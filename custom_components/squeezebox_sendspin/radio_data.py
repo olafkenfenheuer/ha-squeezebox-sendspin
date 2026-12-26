@@ -8,7 +8,7 @@ from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.storage import Store
 
-from .const import CONF_HA_HOST, CONF_LANGUAGE, CONF_MA_HOST, CONF_MAC, CONF_WEBHOOK_ID, DOMAIN
+from .const import CONF_BUTTONS, CONF_HA_HOST, CONF_LANGUAGE, CONF_MA_HOST, CONF_MAC, CONF_WEBHOOK_ID, DOMAIN
 
 STORAGE_VERSION = 1
 
@@ -26,12 +26,16 @@ class RadioData:
     display_on: bool = True
     display_level: int = 0
     display_timeout: int = 0
+    clock_theme: int = 0  # Uhr-Design am Radio (0..3), vom Status-Webhook gemeldet
+    clock_color_default: bool = True  # Standard = weisse Uhr/tuerkise Akzente statt freier RGB-Farbe
+    clock_rgb: tuple[int, int, int] = (240, 240, 240)  # zuletzt gewaehlte RGB-Farbe, vom Radio gemeldet
     firmware_version: str = ""  # Release-Tag, z.B. "v0.6.3"; leer bei alter Firmware ohne das Feld
 
     # dauerhaft gespeichert (ueberlebt einen Neustart von Home Assistant)
     presets: dict = field(default_factory=dict)  # "1".."6" -> Medien-URI
     preset_names: dict = field(default_factory=dict)  # "1".."6" -> Anzeigename
     group_entity_id: str = ""
+    buttons: dict = field(default_factory=dict)  # Tasten-Name -> True/False (an HA senden)
 
     # von Music Assistant geladen, falls ein Token eingerichtet ist (sonst leer)
     library: dict = field(default_factory=dict)  # Anzeigename -> Medien-URI
@@ -89,6 +93,7 @@ class RadioData:
             self.preset_names = data.get("preset_names", {})
             self.group_entity_id = data.get("group_entity_id", "")
             self.display_timeout = data.get("display_timeout", 0)
+            self.buttons = data.get(CONF_BUTTONS, {})
 
     async def async_save(self) -> None:
         await self.store.async_save(
@@ -97,5 +102,6 @@ class RadioData:
                 "preset_names": self.preset_names,
                 "group_entity_id": self.group_entity_id,
                 "display_timeout": self.display_timeout,
+                CONF_BUTTONS: self.buttons,
             }
         )

@@ -18,8 +18,11 @@ except ImportError:  # aeltere Home-Assistant-Versionen
     from homeassistant.components.dhcp import DhcpServiceInfo
 from homeassistant.helpers import aiohttp_client, device_registry as dr
 from homeassistant.helpers import selector
+from homeassistant.helpers.storage import Store
 
 from .const import (
+    BUTTONS,
+    CONF_BUTTONS,
     CONF_HA_HOST,
     CONF_LANGUAGE,
     CONF_MA_HOST,
@@ -28,12 +31,14 @@ from .const import (
     CONF_SSH_KEY,
     CONF_SSH_PASSWORD,
     CONF_WEBHOOK_ID,
+    DEFAULT_ENABLED_BUTTONS,
     DEFAULT_MA_PORT,
     DEFAULT_SSH_PASSWORD,
     DOMAIN,
     LANGUAGES,
 )
 from .installer import InstallError, RadioInstaller
+from .radio_data import STORAGE_VERSION
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -173,7 +178,7 @@ class SqueezeboxSendspinOptionsFlow(config_entries.OptionsFlow):
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
         return self.async_show_menu(
-            step_id="init", menu_options=["mass", "update", "language", "rename", "uninstall"]
+            step_id="init", menu_options=["mass", "update", "language", "rename", "buttons", "uninstall"]
         )
 
     async def async_step_mass(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
@@ -288,6 +293,72 @@ class SqueezeboxSendspinOptionsFlow(config_entries.OptionsFlow):
         }
         form = await self._ask_password("rename", None, extra_schema=schema)
         return form
+
+    async def async_step_buttons(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
+        """Alle physischen Tasten fuer Home-Assistant-Events auswählen (/etc/sendspin-buttons).
+
+        Der technische "status"-Report ist keine Taste und wird immer gesendet. Presets,
+        Plus und Glocke waren zuvor immer aktiv und sind deshalb beim ersten Öffnen der
+        erweiterten Auswahl vorbelegt; ein gespeicherter Wert hat immer Vorrang.
+        """
+        existing_key = self._entry.data.get(CONF_SSH_KEY)
+        radio = self.hass.data.get(DOMAIN, {}).get(self._entry.entry_id)
+        if radio:
+            current: dict[str, bool] = dict(radio.buttons)
+        else:
+            # Options koennen auch geoeffnet werden, waehrend der Eintrag nicht geladen ist.
+            stored = await Store(self.hass, STORAGE_VERSION, f"{DOMAIN}_{self._entry.entry_id}").async_load()
+            current = dict((stored or {}).get(CONF_BUTTONS, {}))
+
+        if user_input is not None:
+            buttons = {key: bool(user_input.get(key, False)) for key in BUTTONS}
+            password = (
+                _resolve_password(user_input[CONF_SSH_PASSWORD])
+                if not existing_key and CONF_SSH_PASSWORD in user_input
+                else None
+            )
+            session = aiohttp_client.async_get_clientsession(self.hass)
+            try:
+                await RadioInstaller(session).set_buttons(
+                    self._entry.data["host"],
+                    password=password,
+                    client_key=existing_key,
+                    buttons=buttons,
+                )
+            except InstallError as err:
+                schema = self._buttons_schema(buttons)
+                if not existing_key:
+                    schema[_password_selector()] = _PASSWORD_TEXT_SELECTOR
+                return self.async_show_form(
+                    step_id="buttons",
+                    data_schema=vol.Schema(schema),
+                    errors={"base": "install_failed"},
+                    description_placeholders={"error": str(err)},
+                )
+            if radio:
+                radio.buttons = buttons
+                await radio.async_save()
+            else:
+                store = Store(self.hass, STORAGE_VERSION, f"{DOMAIN}_{self._entry.entry_id}")
+                stored = await store.async_load() or {}
+                data = dict(stored)
+                data[CONF_BUTTONS] = buttons
+                await store.async_save(data)
+            return self.async_create_entry(title="", data={})
+
+        schema = self._buttons_schema(current)
+        if not existing_key:
+            schema[_password_selector()] = _PASSWORD_TEXT_SELECTOR
+        return self.async_show_form(step_id="buttons", data_schema=vol.Schema(schema))
+
+    def _buttons_schema(self, current: dict[str, bool]) -> dict:
+        """Checkbox pro Taste, vorbelegt mit der gespeicherten Auswahl."""
+        return {
+            vol.Optional(
+                key, default=current.get(key, key in DEFAULT_ENABLED_BUTTONS)
+            ): selector.BooleanSelector()
+            for key in BUTTONS
+        }
 
     async def async_step_uninstall(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
         form = await self._ask_password("uninstall", user_input)

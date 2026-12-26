@@ -40,7 +40,8 @@
           "update": "Firmware aktualisieren",
           "language": "Display-Sprache ändern",
           "uninstall": "Entfernen und Originaloberfläche wiederherstellen",
-          "rename": "Umbenennen"
+          "rename": "Umbenennen",
+          "buttons": "Tastendrücke an Home Assistant senden"
         }
       },
       "mass": {
@@ -89,6 +90,35 @@
         "data_description": {
           "ssh_password": "Leer lassen fuer das Werkspasswort 1234."
         }
+      },
+      "buttons": {
+        "title": "Tastendrücke",
+        "description": "Wähle alle physischen Tasten aus, die als Event 'squeezebox_sendspin_button' an Home Assistant gesendet werden und dort Automationen auslösen können. Wenn du ein Preset, Plus oder die Glocke deaktivierst, stoppt auch seine bisherige HA-Funktion, weil kein Webhook mehr gesendet wird. Der technische Statusbericht wird immer gesendet.",
+        "data": {
+          "home": "Home/Menü-Taste",
+          "back": "Zurück (Pfeil links)",
+          "play": "Play",
+          "playpause": "Pause",
+          "next": "Nächster Titel",
+          "previous": "Vorheriger Titel",
+          "mute": "Stumm",
+          "power": "Power",
+          "wheel_press": "Großes Rad gedrückt",
+          "volume_up": "Lautstärke +",
+          "volume_down": "Lautstärke -",
+          "preset_1": "Preset 1",
+          "preset_2": "Preset 2",
+          "preset_3": "Preset 3",
+          "preset_4": "Preset 4",
+          "preset_5": "Preset 5",
+          "preset_6": "Preset 6",
+          "plus": "Plus (Gruppe)",
+          "glocke": "Glocke",
+          "ssh_password": "SSH-Passwort des Radios"
+        },
+        "data_description": {
+          "ssh_password": "Leer lassen fuer das Werkspasswort 1234."
+        }
       }
     },
     "error": {
@@ -99,6 +129,9 @@
     "light": {
       "display": {
         "name": "Display"
+      },
+      "clock_color": {
+        "name": "Uhr-Farbe"
       }
     },
     "select": {
@@ -110,6 +143,9 @@
       },
       "screen_off": {
         "name": "Display aus"
+      },
+      "clock_theme": {
+        "name": "Uhr-Design"
       }
     },
     "update": {

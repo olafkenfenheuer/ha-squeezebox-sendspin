@@ -20,7 +20,7 @@ from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_time_interval
 
-from .const import DOMAIN, SIGNAL_STATUS, EVENT_BELL
+from .const import DOMAIN, SIGNAL_STATUS, EVENT_BELL, EVENT_BUTTON
 from .helpers import find_media_player
 from .library import LibraryError, fetch_library
 from .radio_data import RadioData
@@ -64,6 +64,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             radio.display_level = int(data.get("level", 0) or 0)
             if "timeout" in data:
                 radio.display_timeout = int(data["timeout"])
+            if "theme" in data:
+                radio.clock_theme = min(3, max(0, int(data["theme"]) or 0))
+            if isinstance(data.get("color_default"), bool):
+                radio.clock_color_default = data["color_default"]
+            if isinstance(data.get("color"), list) and len(data["color"]) == 3:
+                try:
+                    color = tuple(int(channel) for channel in data["color"])
+                    if all(0 <= channel <= 255 for channel in color):
+                        radio.clock_rgb = color
+                except (TypeError, ValueError):
+                    pass  # ungueltigen Farbstatus ignorieren und letzten gueltigen Wert behalten
             if data.get("version"):
                 radio.firmware_version = data["version"]
             async_dispatcher_send(hass, SIGNAL_STATUS.format(entry_id=entry.entry_id))
@@ -78,6 +89,20 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             await _toggle_group(hass, radio)
         elif button == "glocke":
             hass.bus.async_fire(EVENT_BELL, {"name": radio.name, "entry_id": entry.entry_id})
+        # Generisches Event fuer jede von der Firmware freigegebene Taste - damit kann man
+        # im Automation-Editor einfach auf "squeezebox_sendspin_button" triggern.
+        if isinstance(button, str) and button != "status":
+            device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+            hass.bus.async_fire(
+                EVENT_BUTTON,
+                {
+                    "name": radio.name,
+                    "entry_id": entry.entry_id,
+                    "button": button,
+                    "device_id": device.id if device else None,
+                    "mac": radio.mac,
+                },
+            )
         return web.Response(text="")
 
     webhook.async_register(
