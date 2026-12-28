@@ -1,0 +1,31 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: "What's new (optional, can be edited after publishing)"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NOTES: ${{ inputs.notes }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish the version from manifest.json
+        run: |
+          [ "$GITHUB_REF" = refs/heads/master ] || { echo "::error::Releases are only made from master"; exit 1; }
+          VERSION="v$(jq -er .version custom_components/squeezebox_sendspin/manifest.json)"
+          if git ls-remote --exit-code --tags origin "refs/tags/$VERSION"; then
+            echo "::error::$VERSION already exists - bump version in manifest.json first"; exit 1
+          fi
+          # Attached here because release-zip.yaml is not triggered by releases made with GITHUB_TOKEN
+          (cd custom_components/squeezebox_sendspin && zip -rq ../../squeezebox_sendspin.zip . -x '__pycache__/*' -x '*.pyc')
+          gh release create "$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --notes "$NOTES" --generate-notes \
+            squeezebox_sendspin.zip
