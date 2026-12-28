@@ -186,6 +186,12 @@ class RadioInstaller:
             await self._put(conn, binary, "/usr/bin/sendspin-radio", "755")
             await self._put(conn, files["radio/sendspin-radio.sh"], "/etc/init.d/sendspin-radio.sh", "755")
             await self._put(conn, files["radio/sendspin-mixer.sh"], "/etc/sendspin-mixer.sh", "755")
+            # Behebt den DHCP-Race beim reinen WLAN-Boot (siehe install.sh) - ohne diese zwei
+            # Dateien bleibt ein nur ueber diese Integration installiertes/aktualisiertes Radio
+            # bei den Werks-Originalen und kann nach einem Reboot ohne Ethernet-Kabel ohne
+            # IP-Adresse stehen bleiben.
+            await self._put(conn, files["radio/wpa_action"], "/etc/network/wpa_action", "755")
+            await self._put(conn, files["radio/interfaces"], "/etc/network/interfaces", "644")
             await self._put(conn, f"ws://{ma_host}:8927/sendspin\n".encode(), "/etc/sendspin-url", "644")
             await self._put(conn, f"{name}\n".encode(), "/etc/sendspin-name", "644")
             await self._put(conn, f"{title}\n".encode(), "/etc/sendspin-titel", "644")
