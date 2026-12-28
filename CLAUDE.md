@@ -84,6 +84,9 @@ Action, category `integration`) must both stay green - `hacs/default` submission
 green run of each. `release-zip.yaml` attaches a `squeezebox_sendspin.zip` to every GitHub release
 (for HACS's download counter).
 
+Releases: Actions -> "Release" -> Run workflow (`release.yaml`, started by hand on `master`). It publishes the
+`version` from `manifest.json` with the zip attached and fails if that version already exists.
+
 ## Conventions
 
 - Bump `version` in `manifest.json` and cut a matching GitHub release for anything meant to reach
