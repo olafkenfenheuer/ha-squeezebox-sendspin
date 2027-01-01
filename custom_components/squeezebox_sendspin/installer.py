@@ -41,11 +41,14 @@ _LEGACY_SSH_OPTIONS = {
 _AUTHORIZED_KEYS_CMD = (
     "mkdir -p /root/.ssh && chmod 700 /root/.ssh && "
     "cat > /root/.ssh/authorized_keys.neu && mv /root/.ssh/authorized_keys.neu /root/.ssh/authorized_keys "
-    "&& chmod 600 /root/.ssh/authorized_keys"
+    "&& chmod 600 /root/.ssh/authorized_keys && echo hinterlegt"
 )
 
 # Original-Kernel: "Baby Board" in cpuinfo. Der neue Kernel (squeezebox-kernel) nennt das Geraet im Device Tree.
-_IS_RADIO_CMD = "grep -q 'Baby Board' /proc/cpuinfo || grep -q 'Squeezebox Radio' /proc/device-tree/model"
+# Ergebnis als Text: dropbear 0.49 schickt den Rueckgabewert manchmal nicht mit (exit_status ist dann None).
+_IS_RADIO_CMD = (
+    "{ grep -q 'Baby Board' /proc/cpuinfo || grep -q 'Squeezebox Radio' /proc/device-tree/model; } && echo radio"
+)
 
 
 class InstallError(Exception):
@@ -108,7 +111,7 @@ class RadioInstaller:
                 ) from err
             raise InstallError("Falsches Passwort fuer das Radio.") from err
         except (asyncssh.Error, OSError) as err:
-            raise InstallError(f"Keine SSH-Verbindung zu {host}: {err}") from err
+            raise InstallError(f"Keine SSH-Verbindung zu {host}: {err or type(err).__name__}") from err
         except TypeError as err:
             # z.B. eine zu alte installierte asyncssh-Version, die eine der _LEGACY_SSH_OPTIONS
             # noch nicht kennt - sonst kommt beim Nutzer nur ein nichtssagendes "Unknown error
@@ -123,7 +126,7 @@ class RadioInstaller:
         key = asyncssh.generate_private_key("ssh-rsa", key_size=2048)
         public_line = key.export_public_key().decode().strip()
         result = await conn.run(_AUTHORIZED_KEYS_CMD, input=f"{public_line}\n", timeout=20, check=False)
-        if result.exit_status != 0:
+        if "hinterlegt" not in (result.stdout or ""):
             raise InstallError(f"Schluessel konnte nicht auf dem Radio hinterlegt werden: {result.stderr}")
         return key.export_private_key().decode()
 
@@ -131,9 +134,7 @@ class RadioInstaller:
         """Datei schreiben und per Pruefsumme bestaetigen, wie install.sh es tut."""
         digest = hashlib.md5(data).hexdigest()
         for attempt in range(3):
-            result = await conn.run(f"cat > {target}.neu", input=data, encoding=None, timeout=60)
-            if result.exit_status != 0:
-                continue
+            await conn.run(f"cat > {target}.neu", input=data, encoding=None, timeout=60)
             check = await conn.run(f"md5sum {target}.neu", timeout=20)
             if digest in (check.stdout or ""):
                 await conn.run(f"mv {target}.neu {target}; chmod {mode} {target}", timeout=20)
@@ -148,7 +149,7 @@ class RadioInstaller:
         """Verbinden, pruefen, dass es ein Squeezebox Radio ist, die MAC-Adresse liefern."""
         async with await self._connect(host, password) as conn:
             check = await conn.run(_IS_RADIO_CMD, timeout=10, check=False)
-            if check.exit_status != 0:
+            if "radio" not in (check.stdout or ""):
                 raise InstallError("Das ist kein Squeezebox Radio (oder SSH ist nicht aktiv).")
             mac = await conn.run("cat /sys/class/net/eth0/address", timeout=10)
             return mac.stdout.strip()
@@ -183,7 +184,7 @@ class RadioInstaller:
 
         async with await self._connect(host, password=password, client_key=client_key) as conn:
             check = await conn.run(_IS_RADIO_CMD, timeout=10, check=False)
-            if check.exit_status != 0:
+            if "radio" not in (check.stdout or ""):
                 raise InstallError("Das ist kein Squeezebox Radio (oder SSH ist nicht aktiv).")
 
             await self._put(conn, binary, "/usr/bin/sendspin-radio", "755")
