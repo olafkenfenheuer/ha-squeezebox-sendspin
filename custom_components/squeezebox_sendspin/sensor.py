@@ -1,4 +1,6 @@
-"""Zeigt die aktuelle IP-Adresse des Radios, wie das Radio sie selbst meldet.
+"""IP-Adresse und, bei Radios mit Akku, der Ladestand (siehe battery.py).
+
+Zeigt die aktuelle IP-Adresse des Radios, wie das Radio sie selbst meldet.
 
 Die beim Einrichten gespeicherte `entry.data["host"]` kann veralten (DHCP-Lease laeuft ab, Radio
 wechselt von Kabel auf WLAN o.ae.) - diese Entitaet zeigt stattdessen `radio.ip`, das bei jedem
@@ -7,20 +9,23 @@ also auch nach einem solchen Wechsel aktuell bleibt, sobald das Radio sich einma
 """
 from __future__ import annotations
 
-from homeassistant.components.sensor import SensorEntity
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EntityCategory
+from homeassistant.const import PERCENTAGE, EntityCategory
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from .battery import BatteryEntity, add_once_battery_seen
 from .const import DOMAIN, SIGNAL_STATUS
 from .helpers import slug
 from .radio_data import RadioData
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
-    async_add_entities([SendspinIpSensor(hass, hass.data[DOMAIN][entry.entry_id])])
+    radio = hass.data[DOMAIN][entry.entry_id]
+    async_add_entities([SendspinIpSensor(hass, radio)])
+    add_once_battery_seen(hass, entry, lambda: async_add_entities([SendspinBatterySensor(hass, radio)]))
 
 
 class SendspinIpSensor(SensorEntity):
@@ -54,3 +59,20 @@ class SendspinIpSensor(SensorEntity):
     @callback
     def _handle_status(self) -> None:
         self.async_write_ha_state()
+
+
+class SendspinBatterySensor(BatteryEntity, SensorEntity):
+    _attr_translation_key = "battery"
+    _attr_device_class = SensorDeviceClass.BATTERY
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = PERCENTAGE
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, hass: HomeAssistant, radio: RadioData) -> None:
+        super().__init__(hass, radio)
+        self._attr_unique_id = f"{radio.entry.entry_id}_battery"
+        self.entity_id = f"sensor.{slug(radio.name)}_battery"
+
+    @property
+    def native_value(self) -> int | None:
+        return self._radio.battery

@@ -27,6 +27,8 @@ class RadioData:
     display_level: int = 0
     display_timeout: int = 0
     firmware_version: str = ""  # Release-Tag, z.B. "v0.6.3"; leer bei alter Firmware ohne das Feld
+    battery: int | None = None  # Ladestand in Prozent; None ohne Akku oder bei alter Firmware
+    charging: bool = False
 
     # dauerhaft gespeichert (ueberlebt einen Neustart von Home Assistant)
     presets: dict = field(default_factory=dict)  # "1".."6" -> Medien-URI
@@ -81,6 +83,12 @@ class RadioData:
             model="Squeezebox Radio (Sendspin)",
             configuration_url="https://github.com/olafkenfenheuer/squeezebox-sendspin",
         )
+
+    def set_battery(self, percent: object, charging: object) -> None:
+        """Akkumeldung uebernehmen. Ein Radio ohne Akku meldet -1."""
+        value = percent if isinstance(percent, int) and not isinstance(percent, bool) else -1
+        self.battery = value if 0 <= value <= 100 else None
+        self.charging = self.battery is not None and charging is True
 
     async def async_load(self) -> None:
         data = await self.store.async_load()

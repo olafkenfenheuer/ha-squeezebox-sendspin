@@ -44,6 +44,9 @@ _AUTHORIZED_KEYS_CMD = (
     "&& chmod 600 /root/.ssh/authorized_keys"
 )
 
+# Original-Kernel: "Baby Board" in cpuinfo. Der neue Kernel (squeezebox-kernel) nennt das Geraet im Device Tree.
+_IS_RADIO_CMD = "grep -q 'Baby Board' /proc/cpuinfo || grep -q 'Squeezebox Radio' /proc/device-tree/model"
+
 
 class InstallError(Exception):
     """Installation auf dem Radio fehlgeschlagen."""
@@ -144,7 +147,7 @@ class RadioInstaller:
     async def check_radio(self, host: str, password: str) -> str:
         """Verbinden, pruefen, dass es ein Squeezebox Radio ist, die MAC-Adresse liefern."""
         async with await self._connect(host, password) as conn:
-            check = await conn.run("grep -q 'Baby Board' /proc/cpuinfo", timeout=10, check=False)
+            check = await conn.run(_IS_RADIO_CMD, timeout=10, check=False)
             if check.exit_status != 0:
                 raise InstallError("Das ist kein Squeezebox Radio (oder SSH ist nicht aktiv).")
             mac = await conn.run("cat /sys/class/net/eth0/address", timeout=10)
@@ -179,7 +182,7 @@ class RadioInstaller:
             raise InstallError("build/sendspin-radio fehlt im Release-Archiv.") from err
 
         async with await self._connect(host, password=password, client_key=client_key) as conn:
-            check = await conn.run("grep -q 'Baby Board' /proc/cpuinfo", timeout=10, check=False)
+            check = await conn.run(_IS_RADIO_CMD, timeout=10, check=False)
             if check.exit_status != 0:
                 raise InstallError("Das ist kein Squeezebox Radio (oder SSH ist nicht aktiv).")
 

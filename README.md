@@ -39,6 +39,8 @@ On the radio's device page (Settings → Devices & Services → the radio):
 | `select.<radio>_screen_off` | turn the display off automatically after never/1/5/15/60 minutes without playback |
 | `select.<radio>_preset_1` … `_6` | what the preset buttons on the radio play |
 | `select.<radio>_group` | which playback group the radio's plus button joins or leaves |
+| `sensor.<radio>_battery` | battery level (only on radios with a battery) |
+| `binary_sensor.<radio>_battery_charging` | whether the battery is charging (only on radios with a battery) |
 
 Presets and the group play or switch immediately when chosen in Home Assistant - just like pressing the matching
 button on the radio.
