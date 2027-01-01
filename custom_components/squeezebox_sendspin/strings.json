@@ -120,6 +120,14 @@
     "sensor": {
       "ip": {
         "name": "IP address"
+      },
+      "battery": {
+        "name": "Battery"
+      }
+    },
+    "binary_sensor": {
+      "battery_charging": {
+        "name": "Battery charging"
       }
     }
   },

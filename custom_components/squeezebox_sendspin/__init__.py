@@ -28,7 +28,7 @@ from .radio_data import RadioData
 LIBRARY_REFRESH = timedelta(hours=6)
 
 _LOGGER = logging.getLogger(__name__)
-PLATFORMS = [Platform.LIGHT, Platform.SELECT, Platform.SENSOR, Platform.UPDATE]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.LIGHT, Platform.SELECT, Platform.SENSOR, Platform.UPDATE]
 
 SERVICE_SET_PRESET = "set_preset"
 SET_PRESET_SCHEMA = vol.Schema(
@@ -66,6 +66,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 radio.display_timeout = int(data["timeout"])
             if data.get("version"):
                 radio.firmware_version = data["version"]
+            if "battery" in data:
+                radio.set_battery(data["battery"], data.get("charging"))
             async_dispatcher_send(hass, SIGNAL_STATUS.format(entry_id=entry.entry_id))
         elif isinstance(button, str) and button.startswith("preset_"):
             uri = radio.presets.get(button.split("_", 1)[1])
