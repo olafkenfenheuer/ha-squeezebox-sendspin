@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Squeezebox Radio",
-        "description": "Switch on SSH on the radio first (Settings → Advanced → Remote Access). The password is used once and is not stored.",
+        "description": "Switch on SSH on the radio first (Settings → Advanced → Remote Login → Enable SSH). If the setup is stuck at mysqueezebox.com, hold the left arrow for several seconds to leave it. The password is used once and is not stored.",
         "data": {
           "host": "Radio IP address",
           "name": "Name (as it should appear in Music Assistant)",
@@ -12,15 +12,22 @@
           "ma_host": "Music Assistant host",
           "ma_port": "Music Assistant port",
           "ha_host": "Home Assistant host (if different from Music Assistant)",
-          "ssh_password": "Radio's SSH password"
+          "ssh_password": "Radio's SSH password",
+          "new_kernel": "Install the new Linux kernel"
         },
         "data_description": {
-          "ssh_password": "Leave empty to use the factory password 1234."
+          "ssh_password": "Leave empty to use the factory password 1234.",
+          "new_kernel": "Recommended. The original system stays on the radio and takes over if the new kernel does not start."
         }
       },
       "confirm": {
         "title": "Install Sendspin player",
         "description": "Radio found (MAC {mac}, {host}). Installing restarts it; it then plays a chime once as it starts up.",
+        "data": {}
+      },
+      "reinstall": {
+        "title": "Set up a known radio again",
+        "description": "{name} ({host}) is already set up. Player and settings are installed again, for example after a factory reset. Name, presets and entities are kept. The radio then restarts; please do not switch it off.",
         "data": {}
       }
     },
@@ -29,7 +36,8 @@
       "install_failed": "Installation failed: {error}"
     },
     "abort": {
-      "already_configured": "This radio is already set up."
+      "already_configured": "This radio is already set up.",
+      "reinstalled": "{name} has been installed again and is restarting. This takes about two minutes."
     }
   },
   "options": {

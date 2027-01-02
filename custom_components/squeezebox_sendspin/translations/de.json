@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Squeezebox Radio",
-        "description": "Zuerst am Radio SSH einschalten (Einstellungen → Erweitert → Fernzugriff). Das Passwort wird nur einmal benutzt und nicht gespeichert.",
+        "description": "Zuerst am Radio SSH einschalten (Einstellungen → Erweitert → Remote-Anmeldung → SSH aktivieren). Hängt die Einrichtung bei mysqueezebox.com, den Pfeil links mehrere Sekunden gedrückt halten. Das Passwort wird nur einmal benutzt und nicht gespeichert.",
         "data": {
           "host": "IP-Adresse des Radios",
           "name": "Name (so soll es in Music Assistant heißen)",
@@ -12,15 +12,22 @@
           "ma_host": "Music-Assistant-Rechner",
           "ma_port": "Music-Assistant-Port",
           "ha_host": "Home-Assistant-Rechner (falls abweichend von Music Assistant)",
-          "ssh_password": "SSH-Passwort des Radios"
+          "ssh_password": "SSH-Passwort des Radios",
+          "new_kernel": "Neuen Linux-Kernel installieren"
         },
         "data_description": {
-          "ssh_password": "Leer lassen fuer das Werkspasswort 1234."
+          "ssh_password": "Leer lassen fuer das Werkspasswort 1234.",
+          "new_kernel": "Empfohlen. Das Originalsystem bleibt auf dem Radio und springt ein, falls der neue Kernel nicht startet."
         }
       },
       "confirm": {
         "title": "Sendspin-Player installieren",
         "description": "Radio gefunden (MAC {mac}, {host}). Die Installation startet es neu; danach spielt es einmal einen Startton.",
+        "data": {}
+      },
+      "reinstall": {
+        "title": "Bekanntes Radio neu einrichten",
+        "description": "{name} ({host}) ist schon eingerichtet. Player und Einstellungen werden neu installiert, zum Beispiel nach einem Werksreset. Name, Presets und Entitäten bleiben erhalten. Danach startet das Radio neu, bitte nicht ausschalten.",
         "data": {}
       }
     },
@@ -29,7 +36,8 @@
       "install_failed": "Installation fehlgeschlagen: {error}"
     },
     "abort": {
-      "already_configured": "Dieses Radio ist schon eingerichtet."
+      "already_configured": "Dieses Radio ist schon eingerichtet.",
+      "reinstalled": "{name} wurde neu installiert und startet jetzt. Das dauert etwa zwei Minuten."
     }
   },
   "options": {

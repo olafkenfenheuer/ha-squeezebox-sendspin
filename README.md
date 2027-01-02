@@ -13,7 +13,9 @@ no helper entities or hand-written automations required.
 
 * [Music Assistant](https://www.home-assistant.io/integrations/music_assistant/) set up in Home Assistant.
 * A Logitech **Squeezebox Radio** or **UE Smart Radio** (model X-R0001) running **Squeezebox firmware 7.7.3**, with
-  SSH switched on (Settings → Advanced → Remote Access).
+  SSH switched on (*Settings → Advanced → Remote Login → Enable SSH*). If the setup is stuck at mysqueezebox.com, hold the
+  left arrow for several seconds. In detail:
+  [Prepare the radio](https://github.com/olafkenfenheuer/squeezebox-sendspin#1-prepare-the-radio).
 * [HACS](https://hacs.xyz/).
 
 ## Installation
@@ -24,10 +26,23 @@ no helper entities or hand-written automations required.
    A radio on the network is found automatically (by its hardware address); otherwise enter its IP manually.
 3. Enter the Music Assistant host, a name and a language, plus the radio's **SSH password** (factory default
    `1234`). It is used only for this one step and is never stored.
-4. The integration installs the player; the radio restarts and appears as a player in Music Assistant after about a
-   minute.
+4. It is best to leave **Install the new Linux kernel** switched on, see below.
+5. The integration installs the player; the radio restarts and appears as a player in Music Assistant after about two
+   minutes.
 
 For more than one radio, repeat the process for each.
+
+### New Linux kernel
+
+Optionally, the kernel from [squeezebox-kernel](https://github.com/olafkenfenheuer/squeezebox-kernel) is installed as well
+(Linux 6.18 instead of 2.6.26). It sits next to the original system, which stays unchanged. If it fails to start three
+times, the radio carries on with the old kernel by itself. On radios with a Wi-Fi chip other than the tested one (AR6002)
+only the player is installed. Player updates also bring an already installed new kernel up to date.
+
+### After a factory reset
+
+Set up network and SSH on the radio again, then **add the same radio once more** (step 2). The integration recognises it and
+installs everything again. Name, presets and entities are kept; name, language and addresses from the form are not used.
 
 ## What gets created
 

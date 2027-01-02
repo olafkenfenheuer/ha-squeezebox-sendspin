@@ -25,6 +25,7 @@ from .const import (
     CONF_MA_HOST,
     CONF_MA_PORT,
     CONF_MAC,
+    CONF_NEW_KERNEL,
     CONF_SSH_KEY,
     CONF_SSH_PASSWORD,
     CONF_WEBHOOK_ID,
@@ -78,6 +79,7 @@ class SqueezeboxSendspinConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._data: dict[str, Any] = {}
         self._password: str = ""
         self._mac: str = ""
+        self._known: config_entries.ConfigEntry | None = None  # schon eingerichtetes Radio, z.B. nach Werksreset
 
     async def async_step_dhcp(self, discovery_info: DhcpServiceInfo) -> config_entries.ConfigFlowResult:
         """Ein Geraet mit einer Logitech/Squeezebox-Hardware-Adresse ist im Netz aufgetaucht."""
@@ -103,9 +105,17 @@ class SqueezeboxSendspinConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             else:
                 mac = dr.format_mac(mac)
                 await self.async_set_unique_id(mac)
-                self._abort_if_unique_id_configured(updates={"host": user_input["host"]})
                 self._mac = mac
                 self._password = _resolve_password(user_input.pop(CONF_SSH_PASSWORD))
+                self._known = next(
+                    (e for e in self._async_current_entries(include_ignore=False) if e.unique_id == mac), None
+                )
+                if self._known is not None:
+                    # Name, Presets und Webhook bleiben; nur Adresse und Kernelwahl kommen aus dem Formular
+                    self._data = {
+                        **self._known.data, "host": user_input["host"], CONF_NEW_KERNEL: user_input[CONF_NEW_KERNEL]
+                    }
+                    return await self.async_step_reinstall()
                 self._data = {**user_input, CONF_MAC: mac, CONF_WEBHOOK_ID: secrets.token_hex(16)}
                 return await self.async_step_confirm()
 
@@ -119,6 +129,7 @@ class SqueezeboxSendspinConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required(CONF_MA_HOST, default=host_default): str,
                 vol.Optional(CONF_MA_PORT, default=DEFAULT_MA_PORT): int,
                 vol.Optional(CONF_HA_HOST, default=host_default): str,
+                vol.Required(CONF_NEW_KERNEL, default=True): bool,
                 _password_selector(): _PASSWORD_TEXT_SELECTOR,
             }
         )
@@ -129,19 +140,8 @@ class SqueezeboxSendspinConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             if not self._data.get(CONF_HA_HOST):
                 self._data[CONF_HA_HOST] = self._data[CONF_MA_HOST]
-            session = aiohttp_client.async_get_clientsession(self.hass)
             try:
-                _mac, client_key = await RadioInstaller(session).install(
-                    self._data["host"],
-                    self._password,
-                    ma_host=self._data[CONF_MA_HOST],
-                    name=self._data["name"],
-                    title=self._data["title"],
-                    language=self._data[CONF_LANGUAGE],
-                    ha_host=self._data[CONF_HA_HOST],
-                    ha_port=8123,
-                    webhook_id=self._data[CONF_WEBHOOK_ID],
-                )
+                client_key = await self._install()
             except InstallError as err:
                 return self.async_show_form(
                     step_id="confirm",
@@ -156,6 +156,40 @@ class SqueezeboxSendspinConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="confirm",
             data_schema=vol.Schema({}),
             description_placeholders={"mac": self._mac, "host": self._data["host"]},
+        )
+
+    async def _install(self) -> str:
+        session = aiohttp_client.async_get_clientsession(self.hass)
+        _mac, client_key = await RadioInstaller(session).install(
+            self._data["host"],
+            self._password,
+            ma_host=self._data[CONF_MA_HOST],
+            name=self._data["name"],
+            title=self._data["title"],
+            language=self._data[CONF_LANGUAGE],
+            ha_host=self._data[CONF_HA_HOST],
+            ha_port=8123,
+            webhook_id=self._data[CONF_WEBHOOK_ID],
+            new_kernel=self._data[CONF_NEW_KERNEL],
+        )
+        return client_key
+
+    async def async_step_reinstall(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
+        """Ein schon eingerichtetes Radio neu bespielen (z.B. nach Werksreset); der Eintrag bleibt bestehen."""
+        errors: dict[str, str] = {}
+        placeholders = {"name": self._data["name"], "host": self._data["host"], "error": ""}
+        if user_input is not None:
+            try:
+                self._data[CONF_SSH_KEY] = await self._install()
+            except InstallError as err:
+                errors["base"] = "install_failed"
+                placeholders["error"] = str(err)
+            else:
+                # laedt den Eintrag ueber den Update-Listener neu
+                self.hass.config_entries.async_update_entry(self._known, data=self._data)
+                return self.async_abort(reason="reinstalled", description_placeholders=placeholders)
+        return self.async_show_form(
+            step_id="reinstall", data_schema=vol.Schema({}), errors=errors, description_placeholders=placeholders
         )
 
     @staticmethod
@@ -204,6 +238,8 @@ class SqueezeboxSendspinOptionsFlow(config_entries.OptionsFlow):
         der Key wurde ungueltig) wird einmalig das Passwort gebraucht - dabei wird dann auch
         gleich ein Key fuer kuenftige Male hinterlegt."""
         existing_key = self._entry.data.get(CONF_SSH_KEY)
+        if user_input is not None and CONF_SSH_PASSWORD in user_input:
+            existing_key = None  # der Key ging nicht (z.B. nach Werksreset), jetzt mit dem eingegebenen Passwort
         if existing_key is None:
             form = await self._ask_password("update", user_input)
             if form is not None:
@@ -221,6 +257,7 @@ class SqueezeboxSendspinOptionsFlow(config_entries.OptionsFlow):
                 ha_host=self._entry.data[CONF_HA_HOST],
                 ha_port=8123,
                 webhook_id=self._entry.data[CONF_WEBHOOK_ID],
+                new_kernel=self._entry.data.get(CONF_NEW_KERNEL, False),
             )
         except InstallError as err:
             return self.async_show_form(
@@ -229,7 +266,7 @@ class SqueezeboxSendspinOptionsFlow(config_entries.OptionsFlow):
                 errors={"base": "install_failed"},
                 description_placeholders={"error": str(err)},
             )
-        if client_key != existing_key:
+        if client_key != self._entry.data.get(CONF_SSH_KEY):
             self.hass.config_entries.async_update_entry(
                 self._entry, data={**self._entry.data, CONF_SSH_KEY: client_key}
             )

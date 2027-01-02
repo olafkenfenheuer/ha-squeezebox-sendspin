@@ -23,6 +23,7 @@ from .const import (
     CONF_HA_HOST,
     CONF_LANGUAGE,
     CONF_MA_HOST,
+    CONF_NEW_KERNEL,
     CONF_SSH_KEY,
     CONF_WEBHOOK_ID,
     DOMAIN,
@@ -103,6 +104,7 @@ class SendspinFirmwareUpdate(UpdateEntity):
                 ha_host=data[CONF_HA_HOST],
                 ha_port=8123,
                 webhook_id=data[CONF_WEBHOOK_ID],
+                new_kernel=data.get(CONF_NEW_KERNEL, False),
             )
         except InstallError as err:
             raise HomeAssistantError(str(err)) from err
