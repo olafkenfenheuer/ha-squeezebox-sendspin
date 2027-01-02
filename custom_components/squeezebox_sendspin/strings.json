@@ -22,12 +22,12 @@
       },
       "confirm": {
         "title": "Install Sendspin player",
-        "description": "Radio found (MAC {mac}, {host}). Installing restarts it; it then plays a chime once as it starts up.",
+        "description": "Radio found (MAC {mac}, {host}). Installing restarts it; it then plays a chime once as it starts up. The installation takes about half a minute, sometimes longer. Please keep this window open until it is finished.",
         "data": {}
       },
       "reinstall": {
         "title": "Set up a known radio again",
-        "description": "{name} ({host}) is already set up. Player and settings are installed again, for example after a factory reset. Name, presets and entities are kept. The radio then restarts; please do not switch it off.",
+        "description": "{name} ({host}) is already set up. Player and settings are installed again, for example after a factory reset. Name, presets and entities are kept. The radio then restarts; please do not switch it off. The installation takes about half a minute, sometimes longer. Please keep this window open until it is finished.",
         "data": {}
       }
     },
@@ -59,7 +59,7 @@
       },
       "update": {
         "title": "Update firmware",
-        "description": "Downloads the latest release and reinstalls it; the radio restarts.",
+        "description": "Downloads the latest release and reinstalls it; the radio restarts. The installation takes about half a minute, sometimes longer. Please keep this window open until it is finished.",
         "data": {
           "ssh_password": "Radio's SSH password"
         },

@@ -17,12 +17,17 @@ def find_media_player(hass: HomeAssistant, name: str) -> str | None:
     """Den media_player finden, den Music Assistant fuer dieses Radio angelegt hat.
 
     Ueber den Anzeigenamen statt per Slug, weil Music Assistant Umlaute und Leerzeichen
-    anders umwandeln kann als diese Integration.
+    anders umwandeln kann als diese Integration. Nach einem Werksreset legt Music Assistant das
+    Radio als neuen Player an und der alte bleibt gleichnamig, aber nicht verfuegbar, stehen:
+    deshalb hat ein verfuegbarer Player Vorrang.
     """
+    found = None
     for state in hass.states.async_all("media_player"):
         if state.attributes.get("friendly_name", "").strip().lower() == name.strip().lower():
-            return state.entity_id
-    return None
+            if state.state != "unavailable":
+                return state.entity_id
+            found = found or state.entity_id
+    return found
 
 
 def list_groups(hass: HomeAssistant) -> dict[str, str]:

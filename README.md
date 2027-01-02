@@ -9,12 +9,18 @@ no helper entities or hand-written automations required.
 
 [Deutsche Fassung](README.de.md)
 
+## The three projects
+
+* [squeezebox-sendspin](https://github.com/olafkenfenheuer/squeezebox-sendspin): the player: music, display, buttons and menu
+* **ha-squeezebox-sendspin** (this project): the Home Assistant integration: installs player and kernel and controls the radio
+* [squeezebox-kernel](https://github.com/olafkenfenheuer/squeezebox-kernel): the new Linux kernel 6.18, optional
+
 ## Requirements
 
 * [Music Assistant](https://www.home-assistant.io/integrations/music_assistant/) set up in Home Assistant.
 * A Logitech **Squeezebox Radio** or **UE Smart Radio** (model X-R0001) running **Squeezebox firmware 7.7.3**, with
-  SSH switched on (*Settings → Advanced → Remote Login → Enable SSH*). If the setup is stuck at mysqueezebox.com, hold the
-  left arrow for several seconds. In detail:
+  SSH switched on (*Settings → Advanced → Remote Login → Enable SSH*). To leave the initial
+  setup, choose the language and then hold the left arrow for several seconds. In detail:
   [Prepare the radio](https://github.com/olafkenfenheuer/squeezebox-sendspin#1-prepare-the-radio).
 * [HACS](https://hacs.xyz/).
 
@@ -43,6 +49,9 @@ only the player is installed. Player updates also bring an already installed new
 
 Set up network and SSH on the radio again, then **add the same radio once more** (step 2). The integration recognises it and
 installs everything again. Name, presets and entities are kept; name, language and addresses from the form are not used.
+
+Music Assistant creates a new player for the radio after a factory reset, because the reset also deletes its device key.
+Please remove the old, unavailable player there.
 
 ## What gets created
 
