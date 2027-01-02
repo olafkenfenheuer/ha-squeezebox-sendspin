@@ -314,6 +314,11 @@ class RadioInstaller:
             await self._put(conn, f"{name}\n".encode(), "/etc/sendspin-name", "644")
             await conn.run("killall sendspin-radio", timeout=10, check=False)
 
+    async def reboot(self, host: str, client_key: str) -> None:
+        """Radio neu starten; erst nach dem Trennen, damit die Verbindung sauber endet."""
+        async with await self._connect(host, client_key=client_key) as conn:
+            await conn.run("sync; (sleep 1; reboot) >/dev/null 2>&1 </dev/null &", timeout=10, check=False)
+
     async def uninstall(self, host: str, password: str) -> None:
         """Player entfernen, Originaloberflaeche wiederherstellen (wie install.sh -u)."""
         async with await self._connect(host, password) as conn:

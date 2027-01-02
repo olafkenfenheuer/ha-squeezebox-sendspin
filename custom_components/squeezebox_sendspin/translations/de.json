@@ -23,12 +23,14 @@
       "confirm": {
         "title": "Sendspin-Player installieren",
         "description": "Radio gefunden (MAC {mac}, {host}). Die Installation startet es neu; danach spielt es einmal einen Startton. Die Installation dauert etwa eine halbe Minute, manchmal länger. Dieses Fenster bitte offen lassen, bis sie fertig ist.",
-        "data": {}
+        "data": {},
+        "submit": "Installieren"
       },
       "reinstall": {
         "title": "Bekanntes Radio neu einrichten",
         "description": "{name} ({host}) ist schon eingerichtet. Player und Einstellungen werden neu installiert, zum Beispiel nach einem Werksreset. Name, Presets und Entitäten bleiben erhalten. Danach startet das Radio neu, bitte nicht ausschalten. Die Installation dauert etwa eine halbe Minute, manchmal länger. Dieses Fenster bitte offen lassen, bis sie fertig ist.",
-        "data": {}
+        "data": {},
+        "submit": "Installieren"
       }
     },
     "error": {
@@ -65,7 +67,8 @@
         },
         "data_description": {
           "ssh_password": "Leer lassen fuer das Werkspasswort 1234."
-        }
+        },
+        "submit": "Installieren"
       },
       "language": {
         "title": "Display-Sprache ändern",
@@ -139,6 +142,11 @@
     "binary_sensor": {
       "battery_charging": {
         "name": "Akku wird geladen"
+      }
+    },
+    "button": {
+      "restart": {
+        "name": "Neu starten"
       }
     }
   },
