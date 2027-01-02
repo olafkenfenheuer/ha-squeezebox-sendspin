@@ -27,6 +27,7 @@ class RadioData:
     display_level: int = 0
     display_timeout: int = 0
     firmware_version: str = ""  # Release-Tag, z.B. "v0.6.3"; leer bei alter Firmware ohne das Feld
+    kernel_version: str = ""  # z.B. "6.18.71-squeezebox"; leer bei aelterem Player ohne das Feld
     battery: int | None = None  # Ladestand in Prozent; None ohne Akku oder bei alter Firmware
     charging: bool = False
 

@@ -66,6 +66,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 radio.display_timeout = int(data["timeout"])
             if data.get("version"):
                 radio.firmware_version = data["version"]
+            if isinstance(data.get("kernel"), str):
+                radio.kernel_version = data["kernel"][:64]
             if "battery" in data:
                 radio.set_battery(data["battery"], data.get("charging"))
             async_dispatcher_send(hass, SIGNAL_STATUS.format(entry_id=entry.entry_id))
