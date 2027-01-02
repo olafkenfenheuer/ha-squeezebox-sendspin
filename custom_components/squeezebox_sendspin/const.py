@@ -15,6 +15,9 @@ DEFAULT_SSH_PASSWORD = "1234"  # Werkspasswort; wird genommen, wenn das Feld lee
 # damit spaetere Installationen (v.a. ueber den Update-Button) ohne Passwortabfrage auskommen.
 CONF_SSH_KEY = "ssh_key"
 
+# Neuen Linux-Kernel (Projekt squeezebox-kernel) mitinstallieren
+CONF_NEW_KERNEL = "new_kernel"
+
 DEFAULT_MA_PORT = 8095
 
 LANGUAGES = {"de": "Deutsch", "en": "English", "fr": "Français", "es": "Español", "nl": "Nederlands"}
@@ -25,6 +28,9 @@ SCREEN_OFF_MINUTES = [0, 1, 5, 15, 60]
 RELEASE_URL = "https://github.com/olafkenfenheuer/squeezebox-sendspin/releases/latest/download"
 RELEASE_ARCHIVE = "squeezebox-sendspin.tar.gz"
 RELEASE_API = "https://api.github.com/repos/olafkenfenheuer/squeezebox-sendspin/releases/latest"
+
+KERNEL_URL = "https://github.com/olafkenfenheuer/squeezebox-kernel/releases/latest/download"
+KERNEL_ARCHIVE = "squeezebox-kernel.tar.gz"
 
 # Radio-seitig: Port, auf dem die Firmware Display-Befehle entgegennimmt (siehe app/ha.h, serve_display()).
 DISPLAY_PORT = 8929

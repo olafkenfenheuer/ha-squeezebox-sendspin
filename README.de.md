@@ -13,7 +13,9 @@ Helfer-Entitaeten oder eigene Automationen von Hand anzulegen.
 
 * [Music Assistant](https://www.home-assistant.io/integrations/music_assistant/) in Home Assistant eingerichtet.
 * Eine Logitech **Squeezebox Radio** oder **UE Smart Radio** (Modell X-R0001) mit **Squeezebox-Firmware 7.7.3**, SSH
-  am Radio eingeschaltet (Einstellungen → Erweitert → Fernzugriff).
+  am Radio eingeschaltet (*Einstellungen → Erweitert → Remote-Anmeldung → SSH aktivieren*). Hängt die Einrichtung bei
+  mysqueezebox.com, den Pfeil links mehrere Sekunden gedrückt halten. Ausführlich:
+  [Radio vorbereiten](https://github.com/olafkenfenheuer/squeezebox-sendspin/blob/main/README.de.md#1-radio-vorbereiten).
 * [HACS](https://hacs.xyz/).
 
 ## Installation
@@ -24,10 +26,24 @@ Helfer-Entitaeten oder eigene Automationen von Hand anzulegen.
    Ein Radio im Netz wird automatisch erkannt (an seiner Hardware-Adresse); sonst die IP von Hand eintragen.
 3. IP von Music Assistant, Name und Sprache angeben, dazu das **SSH-Passwort des Radios** (ab Werk `1234`). Es wird
    nur fuer diesen einen Vorgang gebraucht und nicht gespeichert.
-4. Die Integration installiert den Player; das Radio startet neu und erscheint nach etwa einer Minute als Player in
+4. **Neuen Linux-Kernel installieren** am besten eingeschaltet lassen, siehe unten.
+5. Die Integration installiert den Player; das Radio startet neu und erscheint nach etwa zwei Minuten als Player in
    Music Assistant.
 
 Mehrere Radios: den Vorgang fuer jedes wiederholen.
+
+### Neuer Linux-Kernel
+
+Auf Wunsch kommt der Kernel aus [squeezebox-kernel](https://github.com/olafkenfenheuer/squeezebox-kernel) mit (Linux 6.18
+statt 2.6.26). Er liegt neben dem Originalsystem, das unverändert bleibt. Startet er dreimal nicht, läuft das Radio von
+selbst mit dem alten Kernel weiter. Bei Radios mit einem anderen WLAN-Chip als dem getesteten (AR6002) wird nur der
+Player installiert. Updates des Players bringen auch einen schon installierten neuen Kernel auf den aktuellen Stand.
+
+### Nach einem Werksreset
+
+Am Radio wieder Netzwerk und SSH einrichten und dann **dasselbe Radio noch einmal hinzufügen** (Schritt 2). Die Integration
+erkennt es wieder und installiert alles neu. Name, Presets und Entitäten bleiben erhalten; Name, Sprache und Adressen aus
+dem Formular werden dabei nicht übernommen.
 
 ## Was angelegt wird
 
