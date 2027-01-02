@@ -36,7 +36,7 @@ automations or helper entities. Default branch: `master`. Not an official Logite
     `/root/.ssh/authorized_keys` (persists across reboots in the radio's unionfs overlay, wiped only
     by a factory reset); connected by key it leaves the existing key alone and returns it unchanged.
     Callers are expected to store the returned key in the config entry.
-  - `__init__.py` - `async_setup_entry`/`async_unload_entry`, `PLATFORMS = [LIGHT, SELECT, SENSOR, UPDATE]`;
+  - `__init__.py` - `async_setup_entry`/`async_unload_entry`, `PLATFORMS = [BINARY_SENSOR, BUTTON, LIGHT, SELECT, SENSOR, UPDATE]`;
     `service: set_preset`; `_link_to_media_player_device()` merges this integration's device with the
     Music Assistant player device that shares the radio's MAC, so both show up on one device page;
     `_toggle_group()` backs the group-button select; listens for the firmware's status webhook
@@ -48,6 +48,7 @@ automations or helper entities. Default branch: `master`. Not an official Logite
   - `select.py` - `SendspinPresetSelect` (×6, backed by `library.py`'s fetched titles),
     `SendspinGroupSelect` (toggle membership in a Music-Assistant player group),
     `SendspinScreenOffSelect` (`SCREEN_OFF_MINUTES`, German option labels via `_SCREEN_OFF_WORDS`)
+  - `button.py` - `SendspinRestartButton`: reboots the radio over SSH with the stored key
   - `sensor.py` - `SendspinIpSensor`: diagnostic entity showing `radio.ip` (reported fresh by the
     radio on every status webhook, see `radio_data.py`) - not the possibly-stale `entry.data["host"]`
     saved at setup time, which doesn't track DHCP/network changes (the installer and `update.py`

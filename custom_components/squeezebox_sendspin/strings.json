@@ -23,12 +23,14 @@
       "confirm": {
         "title": "Install Sendspin player",
         "description": "Radio found (MAC {mac}, {host}). Installing restarts it; it then plays a chime once as it starts up. The installation takes about half a minute, sometimes longer. Please keep this window open until it is finished.",
-        "data": {}
+        "data": {},
+        "submit": "Install"
       },
       "reinstall": {
         "title": "Set up a known radio again",
         "description": "{name} ({host}) is already set up. Player and settings are installed again, for example after a factory reset. Name, presets and entities are kept. The radio then restarts; please do not switch it off. The installation takes about half a minute, sometimes longer. Please keep this window open until it is finished.",
-        "data": {}
+        "data": {},
+        "submit": "Install"
       }
     },
     "error": {
@@ -65,7 +67,8 @@
         },
         "data_description": {
           "ssh_password": "Leave empty to use the factory password 1234."
-        }
+        },
+        "submit": "Install"
       },
       "language": {
         "title": "Change display language",
@@ -139,6 +142,11 @@
     "binary_sensor": {
       "battery_charging": {
         "name": "Battery charging"
+      }
+    },
+    "button": {
+      "restart": {
+        "name": "Restart"
       }
     }
   },
