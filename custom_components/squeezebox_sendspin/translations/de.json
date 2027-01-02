@@ -123,6 +123,9 @@
       },
       "battery": {
         "name": "Akku"
+      },
+      "kernel": {
+        "name": "Kernel-Version"
       }
     },
     "binary_sensor": {

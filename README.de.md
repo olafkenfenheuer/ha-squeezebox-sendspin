@@ -39,6 +39,7 @@ Am Geraet des Radios (Einstellungen → Geraete & Dienste → das Radio):
 | `select.<radio>_screen_off` | automatisch ausschalten nach Nie/1/5/15/60 Minuten ohne Wiedergabe |
 | `select.<radio>_preset_1` … `_6` | was die Preset-Tasten am Radio abspielen |
 | `select.<radio>_group` | welche Wiedergabegruppe die Plus-Taste am Radio ein- und ausschaltet |
+| `sensor.<radio>_kernel` | welcher Linux-Kernel auf dem Radio läuft (braucht einen Player neuer als v0.7.0) |
 | `sensor.<radio>_battery` | Akkustand (nur bei Radios mit Akku) |
 | `binary_sensor.<radio>_battery_charging` | ob der Akku geladen wird (nur bei Radios mit Akku) |
 

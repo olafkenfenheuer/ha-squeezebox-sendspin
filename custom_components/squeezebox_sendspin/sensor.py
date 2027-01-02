@@ -1,4 +1,4 @@
-"""IP-Adresse und, bei Radios mit Akku, der Ladestand (siehe battery.py).
+"""IP-Adresse, Kernel-Version und, bei Radios mit Akku, der Ladestand (siehe battery.py).
 
 Zeigt die aktuelle IP-Adresse des Radios, wie das Radio sie selbst meldet.
 
@@ -24,7 +24,7 @@ from .radio_data import RadioData
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     radio = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities([SendspinIpSensor(hass, radio)])
+    async_add_entities([SendspinIpSensor(hass, radio), SendspinKernelSensor(hass, radio)])
     add_once_battery_seen(hass, entry, lambda: async_add_entities([SendspinBatterySensor(hass, radio)]))
 
 
@@ -59,6 +59,22 @@ class SendspinIpSensor(SensorEntity):
     @callback
     def _handle_status(self) -> None:
         self.async_write_ha_state()
+
+
+class SendspinKernelSensor(SendspinIpSensor):
+    """Welcher Linux-Kernel laeuft: 2.6.26.8-rt16 ist der von Logitech, alles andere der neue."""
+
+    _attr_translation_key = "kernel"
+    _attr_icon = "mdi:chip"
+
+    def __init__(self, hass: HomeAssistant, radio: RadioData) -> None:
+        super().__init__(hass, radio)
+        self._attr_unique_id = f"{radio.entry.entry_id}_kernel"
+        self.entity_id = f"sensor.{slug(radio.name)}_kernel"
+
+    @property
+    def native_value(self) -> str | None:
+        return self._radio.kernel_version or None
 
 
 class SendspinBatterySensor(BatteryEntity, SensorEntity):
